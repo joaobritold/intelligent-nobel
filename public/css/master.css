@@ -1916,3 +1916,69 @@ html[data-view-mode="phone"] .multiview-footer {
   border-color: #ff7675;
   box-shadow: 0 12px 36px rgba(255, 118, 117, 0.3);
 }
+
+/* ═══ Carbon & Tungsten — Hardware Console Override (v2.30) ═════════ */
+
+body,
+.master-app {
+  background: var(--bg-primary) !important;
+}
+
+.master-header,
+.top-bar {
+  background: var(--bg-secondary) !important;
+  border-bottom: 1px solid var(--border) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.master-card,
+.stage-card,
+.device-card,
+.panel,
+.stat-card,
+.master-section {
+  background: var(--bg-secondary) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: none !important;
+}
+
+.master-card:hover,
+.stage-card:hover,
+.device-card:hover {
+  border-color: var(--border-strong) !important;
+  transform: none !important;
+}
+
+.stage-card.active,
+.stage-card.running {
+  border-left: 3px solid var(--green) !important;
+}
+
+.stage-card.overtime,
+.stage-card.danger {
+  border-left: 3px solid var(--red) !important;
+}
+
+.master-timer,
+.stage-timer-value {
+  font-family: var(--font-mono) !important;
+  font-variant-numeric: tabular-nums !important;
+  text-shadow: none !important;
+}
+
+.badge,
+.status-pill,
+.device-badge {
+  border-radius: var(--radius-sm) !important;
+  font-family: var(--font-mono) !important;
+  font-size: 0.7rem !important;
+  box-shadow: none !important;
+}
+
+[class*="modal"] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}

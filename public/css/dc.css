@@ -2222,3 +2222,62 @@ body {
   .dc-main-grid { grid-template-columns: 1fr !important; }
   .dc-pane-header, .dc-overview-header { flex-wrap: wrap; gap: 6px; }
 }
+
+/* ═══ Carbon & Tungsten — Hardware Console Override (v2.30) ═════════ */
+
+body,
+.dc-app {
+  background: var(--bg-primary) !important;
+}
+
+.dc-header,
+.dc-topbar {
+  background: var(--bg-secondary) !important;
+  border-bottom: 1px solid var(--border) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.dc-panel,
+.dc-card,
+.dc-script-panel,
+.dc-cues-panel,
+.dc-checklist-panel {
+  background: var(--bg-secondary) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: none !important;
+}
+
+.dc-cue-row,
+.cue-item {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: none !important;
+}
+
+.dc-cue-row.state-standby,
+.cue-item.standby {
+  background: rgba(234, 179, 8, 0.08) !important;
+  border-color: var(--yellow) !important;
+  border-left: 3px solid var(--yellow) !important;
+}
+
+.dc-cue-row.state-go,
+.cue-item.go {
+  background: rgba(34, 197, 94, 0.1) !important;
+  border-color: var(--green) !important;
+  border-left: 3px solid var(--green) !important;
+}
+
+.dc-clock-value {
+  text-shadow: none !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+[class*="modal"] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}

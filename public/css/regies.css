@@ -1151,3 +1151,39 @@
 
 /* v113 — ajustes responsivos */
 @media (max-width: 480px) { button, select { min-height: 48px; } }
+
+/* ═══ Carbon & Tungsten — Hardware Console Override (v2.30) ═════════ */
+
+body,
+.regies-app {
+  background: var(--bg-primary) !important;
+}
+
+.regies-header,
+.regie-header {
+  background: var(--bg-secondary) !important;
+  border-bottom: 1px solid var(--border) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.regie-card,
+.regie-panel,
+.alert-card,
+.comms-panel {
+  background: var(--bg-secondary) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: none !important;
+}
+
+.regie-clock-value {
+  text-shadow: none !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+[class*="modal"] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}

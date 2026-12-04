@@ -859,3 +859,40 @@ body {
 
 /* v113 — ajustes responsivos */
 table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+/* ═══ Carbon & Tungsten — Hardware Console Override (v2.30) ═════════ */
+
+body,
+.lineup-app {
+  background: var(--bg-primary) !important;
+}
+
+.lineup-header {
+  background: var(--bg-secondary) !important;
+  border-bottom: 1px solid var(--border) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.lineup-card,
+.lineup-row,
+.lineup-item {
+  background: var(--bg-secondary) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: none !important;
+}
+
+.lineup-row.active,
+.lineup-item.active,
+.lineup-row.on-stage {
+  background: #16161c !important;
+  border-color: var(--border-strong) !important;
+  border-left: 3px solid var(--green) !important;
+}
+
+.lineup-clock-time {
+  text-shadow: none !important;
+  font-variant-numeric: tabular-nums !important;
+}

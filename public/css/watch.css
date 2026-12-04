@@ -359,3 +359,31 @@ html, body.watch-body {
 .viewer-progress { composes: watch-progress-track; }
 .viewer-progress-bar { composes: watch-progress-fill; }
 .watch-message-overlay { composes: watch-alert-overlay; }
+
+/* ═══ Carbon & Tungsten — Watch Stage Output (v2.30) ════════════════ */
+
+html, body {
+  background: #000000 !important;
+}
+
+.viewer-timer {
+  text-shadow: none !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+.viewer-timer.safe { color: #22c55e !important; }
+.viewer-timer.warn { color: #eab308 !important; }
+.viewer-timer.danger,
+.viewer-timer.finished,
+.viewer-timer.overtime { color: #ef4444 !important; }
+
+.viewer-progress {
+  height: 6px !important;
+  background: #141418 !important;
+  border-top: 1px solid #242429 !important;
+}
+
+.viewer-progress-bar {
+  height: 6px !important;
+  box-shadow: none !important;
+}

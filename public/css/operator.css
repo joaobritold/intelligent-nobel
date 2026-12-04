@@ -568,3 +568,94 @@ html, body {
 @media (max-width: 360px) { .op-header .st-nav-trigger { padding-inline: 6px; font-size: .75rem; } .op-header #op-conn-badge { padding: 3px 6px; } }
 
 .op-header #op-conn-badge { padding: 3px 7px; font-size: .7rem; gap: 4px; min-width: 0; }
+
+/* ═══ Carbon & Tungsten — Hardware Console Override (v2.30) ═════════ */
+
+body,
+.operator-app {
+  background: var(--bg-primary) !important;
+}
+
+.op-header,
+.operator-header {
+  background: var(--bg-secondary) !important;
+  border-bottom: 1px solid var(--border) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.op-hero,
+.op-hero-card,
+.op-card,
+.op-panel,
+.op-section {
+  background: var(--bg-secondary) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: none !important;
+}
+
+.op-hero-time {
+  text-shadow: none !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+.op-btn,
+.op-transport-btn,
+.op-quick-btn {
+  background: #18181d !important;
+  border: 1px solid var(--border-light) !important;
+  border-radius: var(--radius) !important;
+  color: var(--text-primary) !important;
+  box-shadow: none !important;
+}
+
+.op-btn:hover,
+.op-transport-btn:hover,
+.op-quick-btn:hover {
+  background: #222229 !important;
+  border-color: #52525b !important;
+}
+
+.op-btn-play,
+.op-btn-start {
+  background: #14532d !important;
+  border-color: #22c55e !important;
+  color: #f0fdf4 !important;
+}
+
+.op-btn-pause,
+.op-btn-warn {
+  background: #422006 !important;
+  border-color: #eab308 !important;
+  color: #fefce8 !important;
+}
+
+.op-btn-stop,
+.op-btn-danger,
+.op-btn-onair.active {
+  background: #991b1b !important;
+  border-color: #ef4444 !important;
+  color: #ffffff !important;
+}
+
+.op-timer-row,
+.op-list-item {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: none !important;
+}
+
+.op-timer-row.active,
+.op-list-item.active {
+  background: #16161c !important;
+  border-color: var(--border-strong) !important;
+  border-left: 3px solid var(--green) !important;
+}
+
+[class*="modal"] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
