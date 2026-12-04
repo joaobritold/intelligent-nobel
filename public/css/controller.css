@@ -1714,3 +1714,137 @@ button, a, input, select, textarea {
   .day-tabs-bar { overflow-x: auto; -webkit-overflow-scrolling: touch; flex-wrap: nowrap; }
   .day-tabs-bar > * { flex: 0 0 auto; min-height: 44px; }
 }
+
+/* ═══ Carbon & Tungsten — Hardware Console Override (v2.29) ═════════ */
+
+.header {
+  padding: 8px 18px !important;
+  min-height: 50px;
+  background: var(--bg-secondary) !important;
+  border-bottom: 1px solid var(--border) !important;
+  box-shadow: none !important;
+}
+
+.room-info {
+  background: var(--bg-primary) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius) !important;
+}
+
+.room-id {
+  color: var(--text-primary) !important;
+}
+
+.panel-title,
+.section-title {
+  font-family: var(--font-mono) !important;
+  font-size: 0.72rem !important;
+  font-weight: 600 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.08em !important;
+  color: var(--text-muted) !important;
+}
+
+.event-end-badge {
+  background: var(--bg-primary) !important;
+  border: 1px solid var(--border-light) !important;
+  border-radius: var(--radius) !important;
+  padding: 4px 10px !important;
+}
+
+.event-end-badge .end-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem !important;
+  color: var(--text-muted) !important;
+}
+
+.event-end-badge strong {
+  font-size: 0.96rem !important;
+  color: var(--text-primary) !important;
+}
+
+.btn-import-outline {
+  background: #18181d !important;
+  border-color: var(--border-strong) !important;
+  color: var(--text-primary) !important;
+}
+
+.message-section,
+.links-section,
+.preview-section {
+  background: var(--bg-secondary) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: none !important;
+}
+
+/* Ledger / Rundown rows */
+.timer-item,
+.timer-card {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: none !important;
+  transition: background var(--transition), border-color var(--transition) !important;
+}
+
+.timer-item:hover,
+.timer-card:hover {
+  background: var(--bg-card-hover) !important;
+  border-color: var(--border-light) !important;
+  transform: none !important;
+}
+
+.timer-item.active,
+.timer-card.active {
+  background: #16161c !important;
+  border-color: var(--border-strong) !important;
+  border-left: 3px solid var(--green) !important;
+  box-shadow: none !important;
+}
+
+/* Stage Preview Monitor */
+.preview-box,
+.preview-screen {
+  background: #000000 !important;
+  border: 1px solid var(--border-light) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: none !important;
+}
+
+.preview-timer-display,
+.preview-time {
+  text-shadow: none !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+/* Remove all glassmorphism & heavy shadows on modals */
+.modal-overlay,
+.modal-backdrop,
+[class*="modal"] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.modal-content,
+.modal-box {
+  background: var(--bg-secondary) !important;
+  border: 1px solid var(--border-light) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: none !important;
+}
+
+.day-tab {
+  background: var(--bg-primary) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius) !important;
+  color: var(--text-secondary) !important;
+  font-family: var(--font-mono) !important;
+  font-size: 0.74rem !important;
+}
+
+.day-tab.active {
+  background: #f4f4f5 !important;
+  border-color: #f4f4f5 !important;
+  color: #09090b !important;
+}

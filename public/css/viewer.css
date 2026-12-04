@@ -1,4 +1,4 @@
-/* ─── Viewer Layout ─────────────────────────────────────────────── */
+/* ─── Viewer Layout (Carbon & Tungsten Stage Output) ────────────── */
 
 html, body {
   width: 100vw;
@@ -47,17 +47,15 @@ body::-webkit-scrollbar,
 /* ─── Timer Name (Artist on Stage) ──────────────────────────────── */
 
 .viewer-timer-name {
-  font-size: clamp(1.4rem, min(4.5vw, 6.5vh), 3.8rem);
-  font-weight: 800;
-  color: #ffffff;
+  font-size: clamp(1.3rem, min(4vw, 6vh), 3.4rem);
+  font-weight: 700;
+  color: #f4f4f5;
   text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   margin-top: -4vh;
   margin-bottom: 2.5vh;
   text-align: center;
   padding: 0 4vw;
-  opacity: 0.95;
-  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.8);
   line-height: 1.15;
   max-width: 92vw;
   overflow: hidden;
@@ -65,18 +63,18 @@ body::-webkit-scrollbar,
   white-space: nowrap;
 }
 
-/* ─── Timer Display ─────────────────────────────────────────────── */
+/* ─── Timer Display (Crisp Tabular Mono — Zero Glow) ────────────── */
 
 .viewer-timer {
   font-family: var(--font-mono);
   font-size: clamp(3.5rem, min(24vw, 38vh, 38dvh), 22rem);
   font-weight: 800;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
   line-height: 0.95;
-  color: var(--green);
+  color: #22c55e;
   text-align: center;
-  transition: color 0.4s ease;
-  text-shadow: 0 0 35px currentColor;
+  transition: color 200ms ease;
+  text-shadow: none;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
   max-width: 98vw;
@@ -87,68 +85,44 @@ body::-webkit-scrollbar,
 
 .viewer-timer.is-long {
   font-size: clamp(2.6rem, min(15vw, 24vh, 24dvh), 13.5rem);
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
 }
 
 .viewer-timer.safe {
-  color: #00b894;
-  text-shadow: 0 0 40px rgba(0, 184, 148, 0.45);
+  color: #22c55e;
 }
 
 .viewer-timer.warn {
-  color: #fa8231;
-  text-shadow: 0 0 40px rgba(250, 130, 49, 0.45);
+  color: #eab308;
 }
 
 .viewer-timer.danger {
-  color: #ff4757;
-  text-shadow: 0 0 40px rgba(255, 71, 87, 0.55);
+  color: #ef4444;
   animation: viewer-gentle-pulse 1.3s ease-in-out infinite;
 }
 
 .viewer-timer.finished,
 .viewer-timer.overtime {
-  color: #ff4757;
-  text-shadow: 0 0 50px rgba(255, 71, 87, 0.75);
+  color: #ef4444;
   animation: viewer-gentle-pulse 0.9s ease-in-out infinite;
 }
 
 @keyframes viewer-gentle-pulse {
-  0%, 100% {
-    opacity: 1;
-    -webkit-transform: scale(1);
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.35;
-    -webkit-transform: scale(1.008);
-    transform: scale(1.008);
-  }
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
 }
 
-@keyframes viewer-flash {
-  0%, 100% {
-    opacity: 1;
-    text-shadow: 0 0 60px var(--red-glow);
-  }
-  50% {
-    opacity: 0.3;
-    text-shadow: 0 0 10px var(--red-glow);
-  }
-}
-
-/* ─── Progress Bar ──────────────────────────────────────────────── */
+/* ─── Progress Bar (Thin, Crisp, Flat) ──────────────────────────── */
 
 .viewer-progress {
   position: absolute;
   bottom: 0;
   left: 0;
   right: 0;
-  height: calc(24px + env(safe-area-inset-bottom, 0px));
+  height: calc(8px + env(safe-area-inset-bottom, 0px));
   padding-bottom: env(safe-area-inset-bottom, 0px);
-  background: rgba(12, 16, 26, 0.94);
-  border-top: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.7);
+  background: #141418;
+  border-top: 1px solid #242429;
   z-index: 25;
   overflow: hidden;
   box-sizing: border-box;
@@ -157,7 +131,7 @@ body::-webkit-scrollbar,
 }
 
 .viewer-progress-bar {
-  height: 24px;
+  height: 8px;
   width: 0%;
   box-sizing: border-box;
   transition: width 100ms linear;
@@ -169,30 +143,24 @@ body::-webkit-scrollbar,
 }
 
 .viewer-progress-bar.safe {
-  background: #00b894;
-  background: linear-gradient(90deg, #00b894 0%, #00d2a0 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 0 10px rgba(0, 184, 148, 0.55);
+  background: #22c55e;
 }
 
 .viewer-progress-bar.warn {
-  background: #fa8231;
-  background: linear-gradient(90deg, #e67e22 0%, #fa8231 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 0 10px rgba(250, 130, 49, 0.55);
+  background: #eab308;
 }
 
 .viewer-progress-bar.danger,
 .viewer-progress-bar.finished {
-  background: #ff4757;
-  background: linear-gradient(90deg, #eb4d4b 0%, #ff4757 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 0 14px rgba(255, 71, 87, 0.75);
+  background: #ef4444;
 }
 
-/* ─── Message Overlay (Full-screen Info & Urgent Modes) ─────────── */
+/* ─── Message Overlay (Flat Matte Broadcast) ────────────────────── */
 
 .viewer.has-message {
   justify-content: flex-start;
-  padding-top: calc(52px + env(safe-area-inset-top, 0px));
-  padding-bottom: calc(36px + env(safe-area-inset-bottom, 0px));
+  padding-top: calc(48px + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
   box-sizing: border-box;
 }
 
@@ -231,9 +199,9 @@ body::-webkit-scrollbar,
   pointer-events: none;
   font-size: clamp(2.2rem, 6.5vw, 5.5rem);
   font-weight: 800;
-  line-height: 1.25;
+  line-height: 1.2;
   text-align: center;
-  transition: opacity 0.3s ease;
+  transition: opacity 200ms ease;
   z-index: 35;
   box-sizing: border-box;
 }
@@ -247,27 +215,23 @@ body::-webkit-scrollbar,
   margin: 0 auto 12px;
   opacity: 1;
   pointer-events: auto;
-  border-radius: 16px;
+  border-radius: 6px;
 }
 
-/* Info Mode: Clean, light/subtle translucent dark glass */
+/* Info Mode: Flat dark carbon panel */
 .viewer-message.level-info {
-  background: rgba(15, 23, 42, 0.92);
-  border: 2px solid rgba(108, 92, 231, 0.6);
-  backdrop-filter: blur(10px);
-  color: #f8fafc;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+  background: #111114;
+  border: 1px solid #3f3f46;
+  color: #f4f4f5;
 }
 
-/* Urgent Mode: Solid clean deep crimson, zero alarm flashing */
+/* Urgent Mode: Solid crimson broadcast alert */
 .viewer-message.level-urgent {
-  background: rgba(185, 28, 28, 0.96);
+  background: #991b1b;
   border: 2px solid #ef4444;
-  backdrop-filter: blur(10px);
   color: #ffffff;
-  font-weight: 900;
+  font-weight: 800;
   letter-spacing: 0.02em;
-  box-shadow: 0 0 40px rgba(239, 68, 68, 0.5);
 }
 
 .viewer-message.visible {
@@ -277,7 +241,7 @@ body::-webkit-scrollbar,
 /* ─── Clock Mode ────────────────────────────────────────────────── */
 
 .viewer-timer.clock {
-  color: var(--text-primary);
+  color: #f4f4f5;
   text-shadow: none;
   font-size: clamp(3rem, 13.5vw, 12rem);
   letter-spacing: 0.02em;
@@ -289,39 +253,39 @@ body::-webkit-scrollbar,
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
   color: var(--text-muted);
 }
 
 .viewer-empty-icon {
-  font-size: 4rem;
-  opacity: 0.3;
+  font-size: 3rem;
+  opacity: 0.35;
 }
 
 .viewer-empty-text {
-  font-size: 1.2rem;
-  letter-spacing: 0.1em;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
-/* ─── Connection Indicator ──────────────────────────────────────── */
+/* ─── Connection Indicator (LED) ────────────────────────────────── */
 
 .viewer-connection {
   position: absolute;
   top: 12px;
   right: 12px;
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  background: var(--green);
-  opacity: 0.6;
-  transition: all var(--transition);
+  background: #22c55e;
+  opacity: 0.7;
+  transition: background var(--transition);
 }
 
 .viewer-connection.disconnected {
-  background: var(--red);
+  background: #ef4444;
   opacity: 1;
-  animation: pulse 1s ease-in-out infinite;
 }
 
 /* ─── Cursor & Hover ────────────────────────────────────────────── */
@@ -335,7 +299,7 @@ body::-webkit-scrollbar,
 .viewer-flash-overlay {
   position: absolute;
   inset: 0;
-  background: var(--red);
+  background: #ef4444;
   opacity: 0;
   pointer-events: none;
   z-index: 5;
@@ -347,7 +311,7 @@ body::-webkit-scrollbar,
 
 @keyframes screen-flash {
   0%, 100% { opacity: 0; }
-  50% { opacity: 0.05; }
+  50% { opacity: 0.06; }
 }
 
 /* ─── Artist Notes (Under the Clock) ────────────────────────────── */
@@ -355,16 +319,16 @@ body::-webkit-scrollbar,
 .viewer-notes {
   margin-top: 2vh;
   max-width: 82vw;
-  font-size: clamp(1rem, 2.4vw, 2.2rem);
+  font-size: clamp(1rem, 2.2vw, 2rem);
   font-weight: 500;
-  color: #f1f5f9;
+  color: #e4e4e7;
   text-align: center;
   line-height: 1.35;
   white-space: pre-wrap;
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  padding: 10px 24px;
-  border-radius: 12px;
+  background: #111114;
+  border: 1px solid #27272a;
+  padding: 10px 20px;
+  border-radius: 4px;
   display: none;
 }
 
@@ -376,34 +340,33 @@ body::-webkit-scrollbar,
 
 .viewer-local-clock {
   position: absolute;
-  bottom: calc(38px + env(safe-area-inset-bottom, 0px));
-  left: calc(28px + env(safe-area-inset-left, 0px));
+  bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  left: calc(24px + env(safe-area-inset-left, 0px));
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  padding: 8px 16px;
-  border-radius: 10px;
+  background: #0d0d10;
+  border: 1px solid #242429;
+  padding: 6px 14px;
+  border-radius: 4px;
   z-index: 26;
   white-space: nowrap;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
 }
 
 .viewer-clock-label {
-  font-size: clamp(0.6rem, 0.9vw, 0.8rem);
-  color: var(--text-secondary);
-  letter-spacing: 0.15em;
+  font-family: var(--font-mono);
+  font-size: clamp(0.58rem, 0.85vw, 0.72rem);
+  color: #71717a;
+  letter-spacing: 0.14em;
   font-weight: 600;
   text-transform: uppercase;
 }
 
 #viewer-clock-time {
   font-family: var(--font-mono);
-  font-size: clamp(1.2rem, 2.5vw, 2.2rem);
+  font-size: clamp(1.15rem, 2.3vw, 2rem);
   font-weight: 700;
-  color: var(--text-primary);
+  color: #f4f4f5;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.04em;
@@ -414,30 +377,32 @@ body::-webkit-scrollbar,
 
 .viewer-next {
   position: absolute;
-  top: calc(24px + env(safe-area-inset-top, 0px));
-  right: calc(36px + env(safe-area-inset-right, 0px));
+  top: calc(20px + env(safe-area-inset-top, 0px));
+  right: calc(28px + env(safe-area-inset-right, 0px));
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  background: rgba(108, 92, 231, 0.15);
-  border: 1px solid rgba(108, 92, 231, 0.4);
-  padding: 8px 18px;
-  border-radius: 10px;
+  background: #0d0d10;
+  border: 1px solid #27272a;
+  padding: 6px 14px;
+  border-radius: 4px;
   z-index: 8;
   max-width: 45vw;
 }
 
 .viewer-next-label {
-  font-size: clamp(0.65rem, 1vw, 0.85rem);
-  color: #a29bfe;
-  letter-spacing: 0.18em;
-  font-weight: 700;
+  font-family: var(--font-mono);
+  font-size: clamp(0.6rem, 0.9vw, 0.75rem);
+  color: #71717a;
+  letter-spacing: 0.16em;
+  font-weight: 600;
+  text-transform: uppercase;
 }
 
 .viewer-next-name {
-  font-size: clamp(1.1rem, 2.3vw, 2rem);
+  font-size: clamp(1rem, 2vw, 1.75rem);
   font-weight: 700;
-  color: #fff;
+  color: #f4f4f5;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -446,19 +411,18 @@ body::-webkit-scrollbar,
 
 @media (max-width: 768px) {
   .viewer-progress {
-    height: calc(18px + env(safe-area-inset-bottom, 0px));
+    height: calc(6px + env(safe-area-inset-bottom, 0px));
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
   .viewer-progress-bar {
-    height: 18px;
+    height: 6px;
   }
   .viewer-local-clock {
-    bottom: calc(26px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
     left: calc(14px + env(safe-area-inset-left, 0px));
-    padding: 6px 12px;
+    padding: 5px 10px;
   }
 }
 
-/* v113 — ajustes responsivos */
 html[data-view-mode] body { max-width: none !important; margin: 0 !important; box-shadow: none !important; }
 html[data-view-mode="pc"] { min-width: 0 !important; overflow-x: hidden !important; }
