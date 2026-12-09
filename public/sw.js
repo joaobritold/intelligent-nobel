@@ -1,4 +1,4 @@
-const CACHE_NAME = 'stagetimer-pfp-v2.31';
+const CACHE_NAME = 'stagetimer-pfp-v2.32';
 const ASSETS = [
   './',
   './index.html',

@@ -893,9 +893,9 @@
         alert('Acesso negado: Autenticação Master necessária.');
         return;
       }
-      if (confirm('Eliminar todos os dispositivos inativos (sem sinal há mais de 10 segundos)?')) {
+      if (confirm('Eliminar todos os dispositivos inativos (sem sinal há mais de 6 horas)?')) {
         if (navigator.vibrate) { try { navigator.vibrate(50); } catch (e) {} }
-        masterClient.clearInactiveDevices(10000);
+        masterClient.clearInactiveDevices(6 * 60 * 60 * 1000);
         renderDevicesList();
         $cmdClearOffline.innerHTML = `${window.stIcon ? window.stIcon('zap') : ''} Inativos Limpos!`;
         setTimeout(() => { $cmdClearOffline.innerHTML = `${window.stIcon ? window.stIcon('trash') : ''} Limpar Inativos`; }, 1500);
