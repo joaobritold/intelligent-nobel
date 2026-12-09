@@ -2082,6 +2082,30 @@
     if ($mvmModal) $mvmModal.style.display = 'none';
   }
 
+  function attachBroadcasterKeepAlive(stream) {
+    let keepAlive = document.getElementById('mvm-keepalive-video');
+    if (!stream) {
+      if (keepAlive) {
+        keepAlive.srcObject = null;
+        keepAlive.remove();
+      }
+      return;
+    }
+    if (!keepAlive) {
+      keepAlive = document.createElement('video');
+      keepAlive.id = 'mvm-keepalive-video';
+      keepAlive.autoplay = true;
+      keepAlive.playsInline = true;
+      keepAlive.muted = true;
+      keepAlive.setAttribute('playsinline', '');
+      keepAlive.setAttribute('muted', '');
+      keepAlive.style.cssText = 'position:fixed;bottom:0;right:0;width:2px;height:2px;opacity:0.01;pointer-events:none;z-index:-1;';
+      document.body.appendChild(keepAlive);
+    }
+    keepAlive.srcObject = stream;
+    keepAlive.play().catch(() => {});
+  }
+
   function setupWebRtcBroadcaster(roomCode, stream) {
     if (!stream) return;
     const cleanRoom = String(roomCode).toUpperCase().trim();
@@ -2096,6 +2120,9 @@
       broadcaster.stream = stream;
       if (!broadcaster.iceQueues) broadcaster.iceQueues = new Map();
     }
+
+    // Impede o iOS Safari / Android Chrome de pausar a câmara ao fechar o modal
+    attachBroadcasterKeepAlive(stream);
 
     if (typeof masterClient.sendWebRtcSignal === 'function') {
       masterClient.sendWebRtcSignal(cleanRoom, {
@@ -2361,6 +2388,7 @@
           }
           oldBroadcaster.peers.forEach(pc => { try { pc.close(); } catch (_) {} });
           mvmActiveBroadcasters.delete(currentVideoStageCode);
+          if (mvmActiveBroadcasters.size === 0) attachBroadcasterKeepAlive(null);
         }
       }
 
