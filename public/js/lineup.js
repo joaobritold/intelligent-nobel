@@ -935,7 +935,7 @@ client.on('webrtc-signal', async ({ topic, msg }) => {
   if (msg.type === 'broadcaster-ready' && msg.from === 'master') {
     if (state?.video?.enabled && state?.video?.sourceType === 'virtual_cam') {
       if (!$videoElement || !$videoElement.srcObject) {
-        connectWebRtcToMaster(roomId || state?.id || 'PALCO1', state?.video);
+        connectWebRtcToMaster(client.cleanRoom || roomId || state?.id || 'PALCO1', state?.video);
       }
     }
     return;
@@ -944,7 +944,7 @@ client.on('webrtc-signal', async ({ topic, msg }) => {
   if (!currentWebRtcPeer) return;
   if (msg.viewerId !== myViewerId || msg.from !== 'master') return;
 
-  const cleanRoom = (roomId || state?.id || 'PALCO1').toUpperCase().trim();
+  const cleanRoom = (client.cleanRoom || roomId || state?.id || 'PALCO1').toUpperCase().trim();
 
   if (msg.type === 'offer' && msg.offer) {
     try {
@@ -981,7 +981,7 @@ async function syncLineupVideo(force = false) {
 
   let cfg = state?.video || (typeof client.getVideoConfig === 'function' ? client.getVideoConfig() : null);
   try {
-    const activeRoomCode = (roomId || state?.id || 'PALCO1').toUpperCase().trim();
+    const activeRoomCode = (client.cleanRoom || roomId || state?.id || 'PALCO1').toUpperCase().trim();
     const rawVid = localStorage.getItem(`stagetimer_v10_video_${activeRoomCode}`);
     if (rawVid) {
       const parsedVid = JSON.parse(rawVid);
@@ -1023,7 +1023,7 @@ async function syncLineupVideo(force = false) {
     if ($videoIframe) $videoIframe.style.display = 'none';
     if ($videoElement) $videoElement.style.display = 'block';
 
-    connectWebRtcToMaster(roomId || state?.id || 'PALCO1', cfg);
+    connectWebRtcToMaster(client.cleanRoom || roomId || state?.id || 'PALCO1', cfg);
   } else {
     // ── Mode: Network Stream URL (YouTube / VDO.Ninja / HLS / MP4 / IP Cam) ──
     stopCurrentVideoStream();

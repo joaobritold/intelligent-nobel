@@ -1183,7 +1183,7 @@ class UniversalSyncClient {
         this.mqttTopicState,
         this.mqttTopicVideo,
         this.mqttTopicTelegram,
-        `stagetimer_v10/${this.cleanRoom}/webrtc_signal`,
+        `${this.mqttTopicPrefix}/${this.cleanRoom}/webrtc_signal`,
         this.mqttTopicPresence,
         this.mqttTopicRegistry,
         this.mqttTopicGlobalPresence,
@@ -1198,9 +1198,9 @@ class UniversalSyncClient {
 
       if (this.role === 'master') {
         topics.push('stagetimer_v10/+/state');
-        topics.push('stagetimer_v10/+/video');
+        topics.push(`${this.mqttTopicPrefix}/+/video`);
         topics.push('stagetimer_v10/+/telegram');
-        topics.push('stagetimer_v10/+/webrtc_signal');
+        topics.push(`${this.mqttTopicPrefix}/+/webrtc_signal`);
       } else if (this.role === 'watch' || this._getCurrentViewKey() === 'watch') {
         topics.push('stagetimer_v10/+/state');
       }
@@ -1351,9 +1351,9 @@ class UniversalSyncClient {
               this._applyIncomingVideoConfig(vidData, true);
             }
             return;
-          } else if (topic.startsWith('stagetimer_v10/') && topic.endsWith('/video')) {
+          } else if (topic.startsWith(`${this.mqttTopicPrefix}/`) && topic.endsWith('/video')) {
             const parts = topic.split('/');
-            const roomCode = parts[1];
+            const roomCode = parts[parts.length - 2];
             const vidData = msg.video || msg.data || msg;
             if (roomCode && vidData && typeof vidData === 'object') {
               this._emit('multi-room-video', { room: roomCode, video: vidData });
@@ -5586,7 +5586,7 @@ class UniversalSyncClient {
     }
 
     if (this.mqttClient && this.mqttClient.connected) {
-      const videoTopic = `stagetimer_v10/${cleanTarget}/video`;
+      const videoTopic = `${this.mqttTopicPrefix}/${cleanTarget}/video`;
       try {
         this.mqttClient.publish(videoTopic, JSON.stringify({
           sender: this.clientId,
@@ -5608,7 +5608,7 @@ class UniversalSyncClient {
 
   sendWebRtcSignal(targetRoom, payload = {}) {
     const cleanTarget = String(targetRoom || this.cleanRoom || 'PALCO1').toUpperCase().trim();
-    const signalTopic = `stagetimer_v10/${cleanTarget}/webrtc_signal`;
+    const signalTopic = `${this.mqttTopicPrefix}/${cleanTarget}/webrtc_signal`;
     const enriched = {
       ...payload,
       sender: this.clientId,

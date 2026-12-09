@@ -2060,7 +2060,7 @@
       } catch (_) {}
     }
 
-    const isEnabled = !!(videoCfg && videoCfg.enabled);
+    const isEnabled = true; // Abre pronto para enviar; para desligar existe o botão "Desativar Vídeo" ou desmarcar o toggle
     const sourceType = (videoCfg?.sourceType === 'url') ? 'url' : 'virtual_cam';
     const url = videoCfg?.url || '';
 
@@ -2104,7 +2104,7 @@
         from: 'master'
       });
     } else if (masterClient.mqttClient && masterClient.mqttClient.connected) {
-      const signalTopic = `stagetimer_v10/${cleanRoom}/webrtc_signal`;
+      const signalTopic = `${masterClient.mqttTopicPrefix || 'stagetimer_v10'}/${cleanRoom}/webrtc_signal`;
       masterClient.mqttClient.subscribe(signalTopic);
       masterClient.mqttClient.publish(signalTopic, JSON.stringify({
         type: 'broadcaster-ready',
@@ -2158,7 +2158,7 @@
 
   async function handleWebRtcSignalingMessage(topic, msg) {
     try {
-      const match = topic.match(/^stagetimer_v10\/([^/]+)\/webrtc_signal$/);
+      const match = topic.match(/\/([^/]+)\/webrtc_signal$/);
       if (!match) return;
       const room = match[1].toUpperCase();
       if (!msg || !msg.viewerId || msg.from === 'master') return;
@@ -2267,6 +2267,7 @@
     $mvmVcamSelect.addEventListener('change', () => {
       const devId = $mvmVcamSelect.value;
       if (devId) localStorage.setItem('stagetimer_master_vcam_device', devId);
+      if ($mvmEnableToggle) $mvmEnableToggle.checked = true;
       updateMvmLivePreview();
     });
   }
@@ -2274,6 +2275,9 @@
   if ($mvmStreamUrl) {
     let urlTimer = null;
     $mvmStreamUrl.addEventListener('input', () => {
+      if ($mvmEnableToggle && $mvmStreamUrl.value.trim()) {
+        $mvmEnableToggle.checked = true;
+      }
       clearTimeout(urlTimer);
       urlTimer = setTimeout(updateMvmLivePreview, 400);
     });
