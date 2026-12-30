@@ -1,47 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt">
 <head>
-  <script>
-    (function() {
-      try {
-        var EPOCH_KEY = 'stagetimer_epoch_clean_v10';
-        if (localStorage.getItem(EPOCH_KEY) !== 'true') {
-          var mActive = localStorage.getItem('stagetimer_master_active');
-          var mV12 = localStorage.getItem('stagetimer_master_auth_v12');
-          var devUuid = localStorage.getItem('stagetimer_device_uuid');
-
-          var keys = [];
-          for (var i = 0; i < localStorage.length; i++) {
-            var k = localStorage.key(i);
-            if (k && k.indexOf('stagetimer_') === 0) {
-              keys.push(k);
-            }
-          }
-          for (var j = 0; j < keys.length; j++) {
-            localStorage.removeItem(keys[j]);
-          }
-          try { sessionStorage.clear(); } catch (_) {}
-
-          if (mActive) localStorage.setItem('stagetimer_master_active', mActive);
-          if (mV12) localStorage.setItem('stagetimer_master_auth_v12', mV12);
-          if (devUuid) localStorage.setItem('stagetimer_device_uuid', devUuid);
-
-          localStorage.setItem(EPOCH_KEY, 'true');
-
-          if ('caches' in window) {
-            caches.keys().then(function(names) {
-              for (var n of names) caches.delete(n);
-            }).catch(function() {});
-          }
-          if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.getRegistrations().then(function(regs) {
-              for (var r of regs) r.unregister();
-            }).catch(function() {});
-          }
-        }
-      } catch (e) {}
-    })();
-  </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -55,63 +14,34 @@
   <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <meta name="description" content="ShowFlow App — Sistema profissional de controlo de espetáculo, timers de palco, direção de cena (cues) e sincronização de régies em tempo real.">
-  <meta name="keywords" content="showflow app, showflow, show flow app, show flow, timer palco, cues régie, direção de cena, stagetimer pfp">
   <meta name="robots" content="index, follow">
   <meta property="og:title" content="ShowFlow App — Controlo de Palco e Régies">
-  <meta property="og:description" content="ShowFlow App: Sincronização em tempo real de timers de palco, deixas técnicas (cues) e comunicação entre régies.">
   <meta property="og:site_name" content="ShowFlow App">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://joaobritold.github.io/intelligent-nobel/public/index.html">
-  <meta property="og:image" content="https://joaobritold.github.io/intelligent-nobel/public/icon-512.png">
-  <link rel="canonical" href="https://joaobritold.github.io/intelligent-nobel/public/index.html">
-  <title>ShowFlow App — Controlo de Palco & Régies em Tempo Real</title>
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "ShowFlow App (StageTimer PFP)",
-    "alternateName": ["ShowFlow", "StageTimer PFP", "ShowFlow Portal"],
-    "url": "https://joaobritold.github.io/intelligent-nobel/public/index.html",
-    "inLanguage": "pt-PT",
-    "applicationCategory": "BusinessApplication",
-    "operatingSystem": "Web, iOS, Android, Windows, macOS, watchOS",
-    "description": "Sistema profissional de controlo de espetáculo, timers de palco em tempo real, direção de cena (cues STANDBY e GO), alinhamento (lineup) e sincronização de régies FOH e palco para concertos, festivais e teatro.",
-    "featureList": [
-      "Timers de palco e countdown sincronizados em tempo real",
-      "Direção de Cena (Modo Jess) com disparo de deixas técnicas STANDBY e GO e guião interativo",
-      "Postos Técnicos (Cue Station) isolados por departamento: Som, Luz, Vídeo, Maquinaria e Coxias",
-      "Comunicação entre Régies (FOH, Palco e Técnico Mobile) e Super Régie Master multi-palco",
-      "Modo Lista (Lineup e Horários) e suporte para Apple Watch"
-    ]
-  }
-  </script>
-  <link rel="stylesheet" href="css/common.css?v=2.32">
+  <link rel="stylesheet" href="css/common.css?v=2.33">
+  <title>ShowFlow App — Login & Portal de Eventos</title>
   <style>
     body {
       display: flex;
       align-items: center;
       justify-content: center;
       min-height: 100dvh;
-      padding: 20px;
+      padding: max(18px, var(--safe-top)) max(16px, var(--safe-right)) max(18px, var(--safe-bottom)) max(16px, var(--safe-left));
       background: var(--bg-primary);
+      overflow-x: hidden;
     }
 
     .hub {
       width: 100%;
-      max-width: 720px;
+      max-width: 760px;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 18px;
     }
 
     .hub-header {
       text-align: center;
       padding-bottom: 4px;
-    }
-
-    .hub-logo {
-      font-size: 2.5rem;
-      margin-bottom: 8px;
     }
 
     .hub-title {
@@ -125,6 +55,180 @@
       color: var(--text-secondary);
       font-size: 0.86rem;
       margin-top: 4px;
+    }
+
+    .auth-shell {
+      max-width: 440px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .auth-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 22px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .auth-tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--bg-primary);
+      padding: 4px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+
+    .auth-tab {
+      flex: 1;
+      height: 32px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .auth-tab.active {
+      background: var(--bg-card-hover);
+      color: var(--text-primary);
+      border-color: var(--border-light);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .sf-input {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 16px !important;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .sf-input:focus {
+      border-color: var(--text-primary);
+    }
+
+    .auth-msg {
+      font-size: 0.8rem;
+      font-weight: 600;
+      min-height: 1.1em;
+      text-align: center;
+      line-height: 1.35;
+    }
+
+    .auth-msg.err { color: #f87171; }
+    .auth-msg.ok { color: #4ade80; }
+
+    .alt-access-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .alt-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 12px;
+      color: var(--text-primary);
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      text-align: left;
+      transition: background var(--transition), border-color var(--transition);
+    }
+
+    .alt-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .alt-card-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .alt-card-desc {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+
+    .user-bar {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .user-bar-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .user-bar-email {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .role-chip {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 2px 7px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+      background: var(--bg-primary);
+      color: var(--text-secondary);
+      width: fit-content;
+    }
+
+    .role-chip.is-master {
+      color: #fde047;
+      border-color: rgba(234, 179, 8, 0.45);
+      background: rgba(234, 179, 8, 0.12);
+    }
+
+    .role-chip.is-organizer {
+      color: #79c0ff;
+      border-color: rgba(56, 139, 253, 0.45);
+      background: rgba(56, 139, 253, 0.12);
     }
 
     .room-card {
@@ -156,10 +260,9 @@
     .events-list-box {
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      max-height: 240px;
+      gap: 8px;
+      max-height: 440px;
       overflow-y: auto;
-      padding-right: 2px;
     }
 
     .event-row {
@@ -167,12 +270,12 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 10px 12px;
+      padding: 12px 14px;
       border-radius: var(--radius);
       background: var(--bg-card);
       border: 1px solid var(--border);
       cursor: pointer;
-      transition: background var(--transition), border-color var(--transition);
+      flex-wrap: wrap;
     }
 
     .event-row:hover {
@@ -180,35 +283,36 @@
       background: var(--bg-card-hover);
     }
 
-    .event-row.active {
-      border-color: var(--green);
-      background: rgba(34, 197, 94, 0.08);
+    .event-row.is-ended {
+      opacity: 0.65;
     }
 
     .event-row-left {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 4px;
       min-width: 0;
       flex: 1;
     }
 
     .event-row-title {
-      font-weight: 600;
-      font-size: 0.92rem;
+      font-weight: 700;
+      font-size: 0.98rem;
       color: var(--text-primary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .event-row-meta {
-      font-size: 0.72rem;
+      font-size: 0.73rem;
       color: var(--text-muted);
       font-family: var(--font-mono);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .event-code-pill {
@@ -222,49 +326,6 @@
       border: 1px solid var(--border-light);
     }
 
-    .event-row.active .event-code-pill {
-      background: rgba(34, 197, 94, 0.14);
-      color: #4ade80;
-      border-color: rgba(34, 197, 94, 0.45);
-    }
-
-    .new-event-bar {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      padding-top: 8px;
-      border-top: 1px solid var(--border);
-    }
-
-    .room-input-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .room-input {
-      width: 100%;
-      max-width: 220px;
-      text-align: center;
-      font-size: 1.1rem !important;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      padding: 8px 12px;
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius);
-      background: var(--bg-input);
-      color: var(--text-primary);
-    }
-
-    .room-hint {
-      font-size: 0.74rem;
-      color: var(--text-muted);
-      text-align: center;
-    }
-
     .modes-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -275,13 +336,12 @@
       background: var(--bg-secondary);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 18px 16px;
+      padding: 16px;
       text-decoration: none;
       color: var(--text-primary);
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      text-align: left;
       gap: 8px;
       transition: background var(--transition), border-color var(--transition);
       cursor: pointer;
@@ -292,32 +352,10 @@
       background: var(--bg-card-hover);
     }
 
-    .mode-card:active {
-      background: #202027;
-    }
-
-    .mode-icon {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 36px;
-      height: 36px;
-      border-radius: var(--radius);
-      background: var(--bg-primary);
-      border: 1px solid var(--border);
-      color: var(--text-primary);
-    }
-
-    .mode-icon .st-icon {
-      width: 18px !important;
-      height: 18px !important;
-      stroke: var(--text-primary) !important;
-    }
-
     .mode-name {
       font-size: 0.96rem;
       font-weight: 600;
-      color: var(--text-primary) !important;
+      color: var(--text-primary);
     }
 
     .mode-desc {
@@ -340,21 +378,41 @@
       border: 1px solid var(--border);
     }
 
-    @media (max-width: 640px) {
-      .modes-grid {
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 9, 11, 0.88);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-box {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      max-width: 440px;
+      width: 100%;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sf-footer {
+      text-align: center;
+      margin-top: 8px;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    @media (max-width: 600px) {
+      .modes-grid,
+      .alt-access-grid {
         grid-template-columns: 1fr;
-      }
-      .mode-card {
-        flex-direction: row;
-        align-items: center;
-        text-align: left;
-        padding: 14px;
-      }
-      .mode-info {
-        flex: 1;
-      }
-      .mode-badge {
-        margin-top: 0;
       }
     }
   </style>
@@ -362,1423 +420,834 @@
 <body>
   <div class="hub">
     <!-- ═══════════════════════════════════════════════════════════════ -->
-    <!-- VIEW 1: PORTAL DE EVENTOS (Antes do Menu Inicial)              -->
+    <!-- VISTA 0: LOGIN POR EMAIL                                        -->
     <!-- ═══════════════════════════════════════════════════════════════ -->
-    <div id="view-portal">
-      <!-- Portal Header -->
+    <div id="view-auth" class="auth-shell" style="display: none;">
       <div class="hub-header">
-        <button type="button" class="hub-logo-btn" id="portal-secret-clock-btn" style="background: none; border: none; cursor: pointer; padding: 0; margin-bottom: 10px; line-height: 1; -webkit-tap-highlight-color: transparent; outline: none; touch-action: manipulation;" title="Acesso Master"><img src="icon.svg?v=2.32" alt="ShowFlow Logo" width="56" height="56" style="border-radius: 8px; border: 1px solid var(--border-light); display: inline-block;"></button>
-        <h1 class="hub-title">ShowFlow Portal</h1>
-        <p class="hub-sub">Selecione o seu Evento para aceder aos palcos</p>
+        <img src="icon.svg?v=2.33" alt="ShowFlow Logo" width="56" height="56" style="border-radius: 8px; border: 1px solid var(--border-light); margin-bottom: 10px;">
+        <h1 class="hub-title">ShowFlow</h1>
+        <p class="hub-sub">Entre com o seu email para aceder aos seus projetos e eventos</p>
       </div>
 
-      <!-- Master Action Bar (Escondido por defeito; desbloqueado ao clicar no logótipo) -->
-      <div id="portal-master-bar" style="display: none; background: var(--bg-secondary); border: 1px solid var(--border-light); border-radius: var(--radius-lg); padding: 12px 16px; margin-bottom: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
-        <div style="display: flex; align-items: center; gap: 8px;">
-          <svg class="st-icon" viewBox="0 0 24 24" style="width: 18px; height: 18px; stroke: #eab308;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <div id="auth-pair-notice" style="display: none; padding: 10px 12px; border-radius: var(--radius); border: 1px solid rgba(56, 139, 253, 0.45); background: rgba(56, 139, 253, 0.12); color: #79c0ff; font-size: 0.8rem; font-weight: 600; text-align: center;">
+        Faça login como Master ou Organizador para concluir a configuração da TV (<span id="auth-pair-code-hint"></span>).
+      </div>
+
+      <div class="auth-card">
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" data-auth-tab="password">Email + Senha</button>
+          <button type="button" class="auth-tab" data-auth-tab="otp">Código por Email</button>
+          <button type="button" class="auth-tab" data-auth-tab="signup">Criar Conta</button>
+        </div>
+
+        <form id="auth-form" style="display: flex; flex-direction: column; gap: 10px;">
+          <div id="auth-name-wrap" style="display: none;">
+            <label class="field-label" for="auth-name-input">Nome</label>
+            <input id="auth-name-input" class="sf-input" type="text" placeholder="Ex: João Brito / Ana (Som)" autocomplete="name">
+          </div>
+
           <div>
-            <div id="portal-master-status-title" style="font-size: 0.82rem; font-weight: 700; color: var(--text-primary);">Modo Master Ativo</div>
-            <div id="portal-master-status-sub" style="font-size: 0.72rem; color: var(--text-muted);">Acesso total a todos os eventos, palcos e PINs de segurança</div>
+            <label class="field-label" for="auth-email-input">Email</label>
+            <input id="auth-email-input" class="sf-input" type="email" placeholder="seu.email@exemplo.com" autocomplete="email" required>
           </div>
-        </div>
-        <div id="portal-master-actions" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-          <button id="portal-btn-create-event" type="button" class="btn btn-sm btn-primary" style="font-weight: 700;">
-            + Criar Novo Evento
+
+          <div id="auth-password-wrap">
+            <label class="field-label" for="auth-password-input">Palavra-passe</label>
+            <input id="auth-password-input" class="sf-input" type="password" placeholder="••••••••" autocomplete="current-password">
+          </div>
+
+          <div id="auth-otp-wrap" style="display: none;">
+            <label class="field-label" for="auth-otp-input">Código recebido no email (6 dígitos)</label>
+            <input id="auth-otp-input" class="sf-input" type="tel" inputmode="numeric" maxlength="6" placeholder="000000" style="text-align: center; font-family: var(--font-mono); letter-spacing: 0.28em; font-weight: 800;">
+          </div>
+
+          <button id="auth-submit-btn" type="submit" class="btn btn-primary" style="height: 40px; width: 100%; font-weight: 700;">
+            Entrar
           </button>
-          <a id="portal-link-master-panel" href="master.html" class="btn btn-sm" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); color: var(--text-main);">
-            Painel Super Régie
-          </a>
-          <button id="portal-btn-clean-ghosts" type="button" class="btn btn-sm" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); color: var(--text-muted); font-weight: 600;" title="Sincronizar nuvem e purgar eventos fantasmas em todos os aparelhos">
-            Purgar Fantasmas
-          </button>
-          <button id="portal-btn-clear-all" type="button" class="btn btn-sm btn-danger" style="font-weight: 600;" title="Eliminar todos os eventos e começar limpo a zeros">
-            Limpar Todos os Eventos
-          </button>
-          <button id="portal-btn-master-logout" type="button" class="btn btn-sm" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); color: var(--text-muted);">
-            Sair do Master
-          </button>
-        </div>
+        </form>
+
+        <div id="auth-msg" class="auth-msg"></div>
       </div>
 
-      <!-- Events List Container -->
-      <div class="room-card" style="margin-bottom: 20px;">
-        <div class="room-label">
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <span>Eventos Ativos</span>
-            <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 500; text-transform: none;">Escolha o evento</span>
-          </div>
-          <button id="portal-btn-quick-create" type="button" class="btn btn-sm btn-primary" style="font-size: 0.75rem; padding: 5px 12px; font-weight: 700;">
-            + Criar Evento
-          </button>
-        </div>
-        <div id="portal-events-list" class="events-list-box" style="max-height: 380px;"></div>
+      <div class="alt-access-grid">
+        <button id="open-regie-pin-btn" type="button" class="alt-card">
+          <div class="alt-card-title">Régies (FOH / Palco)</div>
+          <div class="alt-card-desc">Entrar rapidamente com o código de 4 dígitos do evento.</div>
+        </button>
+
+        <a href="pair.html" class="alt-card">
+          <div class="alt-card-title">TV / Ecrã Dedicado</div>
+          <div class="alt-card-desc">Mostrar QR Code e código de 6 dígitos para configurar uma TV ou PC.</div>
+        </a>
       </div>
 
-      <!-- Resumo Descritivo Semântico (SEO & Contexto da Aplicação) -->
-      <section aria-label="Sobre o ShowFlow App" style="margin-top: 14px; padding: 12px 16px; border-radius: 10px; background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.06); text-align: center;">
-        <h2 style="font-size: 0.76rem; font-weight: 700; color: var(--text-secondary); margin: 0 0 4px 0; letter-spacing: 0.02em;">ShowFlow App — Sistema de Controlo de Palco, Direção de Cena &amp; Régies</h2>
-        <p style="font-size: 0.7rem; color: var(--text-muted); line-height: 1.45; margin: 0;">
-          Plataforma em tempo real para produção de concertos, festivais e teatro: <strong>Timers de Palco</strong>, <strong>Configurador &amp; Operador Mobile</strong>, <strong>Alinhamento (Lineup)</strong>, <strong>Comunicação de Régies (FOH &amp; Palco)</strong>, <strong>Direção de Cena (Cues STANDBY / GO)</strong> e <strong>Postos Técnicos</strong> de Som, Luz, Vídeo, Maquinaria e Coxias.
-        </p>
-      </section>
-
-      <!-- Version Footer -->
-      <footer style="text-align: center; margin-top: 10px; font-size: 0.7rem; color: var(--text-muted); font-family: var(--font-mono);">
-        ShowFlow App • <span style="background: var(--bg-secondary); color: var(--text-secondary); padding: 2px 7px; border-radius: var(--radius-sm); border: 1px solid var(--border); font-weight: 600;">v2.32</span>
+      <footer class="sf-footer">
+        ShowFlow App • <span style="background: var(--bg-secondary); color: var(--text-secondary); padding: 2px 7px; border-radius: var(--radius-sm); border: 1px solid var(--border); font-weight: 600;">v2.33</span>
       </footer>
     </div>
 
-    <!-- MODAL 1: Digitar PIN do Evento -->
-    <div id="portal-pin-modal" style="display: none; position: fixed; inset: 0; background: rgba(9,9,11,0.88); z-index: 9999; align-items: center; justify-content: center; padding: 16px;">
-      <div style="background: var(--bg-surface); border: 1.5px solid var(--border-subtle); border-radius: var(--radius-lg); max-width: 380px; width: 100%; padding: 24px; box-shadow: var(--shadow-lg); text-align: center;">
-        <svg class="st-icon" viewBox="0 0 24 24" style="width: 32px; height: 32px; stroke: #e4e4e7; margin-bottom: 8px;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        <h3 id="pin-modal-event-title" style="font-size: 1.25rem; font-weight: 800; color: #fff; margin-bottom: 4px;">Nome do Evento</h3>
-        <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 18px;">Introduza o PIN de 4 dígitos atribuído pela Régie:</p>
-        
-        <input id="pin-modal-input" type="tel" inputmode="numeric" maxlength="4" pattern="[0-9]*" placeholder="••••" autocomplete="one-time-code" style="width: 180px; text-align: center; font-size: 2rem; font-weight: 800; letter-spacing: 0.35em; padding: 10px 14px; background: rgba(255,255,255,0.06); border: 2px solid var(--border-subtle); border-radius: 12px; color: #fff; margin-bottom: 12px; outline: none;">
-        
-        <div id="pin-modal-error" style="display: none; color: #f85149; font-size: 0.8rem; font-weight: 700; margin-bottom: 14px;">PIN de 4 dígitos incorreto. Tente novamente.</div>
-        
-        <div style="display: flex; gap: 10px; justify-content: center; margin-top: 6px;">
-          <button id="pin-modal-cancel" type="button" class="btn btn-sm" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); color: var(--text-main); padding: 10px 18px;">Cancelar</button>
-          <button id="pin-modal-confirm" type="button" class="btn btn-sm btn-primary" style="padding: 10px 22px; font-weight: 700;">Entrar no Evento</button>
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- VISTA 1: PORTAL DE PROJETOS / EVENTOS (AUTENTICADO)             -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <div id="view-portal" style="display: none;">
+      <div class="hub-header">
+        <img src="icon.svg?v=2.33" alt="ShowFlow Logo" width="48" height="48" style="border-radius: 8px; border: 1px solid var(--border-light); margin-bottom: 8px;">
+        <h1 class="hub-title">ShowFlow Portal</h1>
+        <p class="hub-sub">Os seus projetos e eventos</p>
+      </div>
+
+      <div class="user-bar" style="margin-bottom: 14px;">
+        <div class="user-bar-info">
+          <div id="portal-user-email" class="user-bar-email">--</div>
+          <span id="portal-user-role-chip" class="role-chip">UTILIZADOR</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <a id="portal-link-pair-tv" href="master.html?openPair=1" class="btn btn-sm" style="display: none;">+ Vincular TV (6 dígitos)</a>
+          <a id="portal-link-panel" href="master.html" class="btn btn-sm btn-primary" style="display: none;">Painel de Gestão</a>
+          <button id="portal-btn-logout" type="button" class="btn btn-sm">Sair</button>
         </div>
       </div>
-    </div>
 
-    <!-- MODAL 2: Criar Novo Evento (Exclusivo Master) -->
-    <div id="portal-create-modal" style="display: none; position: fixed; inset: 0; background: rgba(9,9,11,0.88); z-index: 9999; align-items: center; justify-content: center; padding: 16px;">
-      <div style="background: var(--bg-surface); border: 1.5px solid var(--border-subtle); border-radius: var(--radius-lg); max-width: 440px; width: 100%; padding: 24px; box-shadow: var(--shadow-lg);">
-        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 14px;">
-          <svg class="st-icon" viewBox="0 0 24 24" style="width: 22px; height: 22px; stroke: #e4e4e7;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-          <div>
-            <h3 style="font-size: 1.2rem; font-weight: 800; color: #fff; margin: 0;">Criar Novo Evento</h3>
-            <span style="font-size: 0.72rem; color: var(--text-primary); font-weight: 600;">Exclusivo Master Régie</span>
-          </div>
+      <div class="room-card">
+        <div class="room-label">
+          <span id="portal-events-heading">Eventos Atribuídos</span>
+          <button id="portal-btn-create-event" type="button" class="btn btn-sm btn-primary" style="display: none;">+ Criar Novo Evento</button>
         </div>
-
-        <div style="margin-bottom: 14px; text-align: left;">
-          <label style="display: block; font-size: 0.8rem; font-weight: 700; color: var(--text-muted); margin-bottom: 6px;">Tipo de Produção / Evento:</label>
-          <div style="display: flex; gap: 8px;">
-            <button type="button" id="create-type-concert-btn" class="btn" style="flex: 1; padding: 10px 8px; font-size: 0.85rem; font-weight: 800; border-radius: var(--radius-sm); border: 1.5px solid #1f6feb; background: rgba(31, 111, 235, 0.2); color: #fff; cursor: pointer; transition: all 0.2s ease;">
-              Concerto / Festival
-            </button>
-            <button type="button" id="create-type-theatre-btn" class="btn" style="flex: 1; padding: 10px 8px; font-size: 0.85rem; font-weight: 700; border-radius: var(--radius-sm); border: 1.5px solid var(--border-subtle); background: var(--bg-surface); color: var(--text-muted); cursor: pointer; transition: all 0.2s ease;">
-              Teatro / Cénico
-            </button>
-          </div>
-        </div>
-
-        <div style="margin-bottom: 14px; text-align: left;">
-          <label style="display: block; font-size: 0.8rem; font-weight: 700; color: var(--text-muted); margin-bottom: 6px;">Nome do Evento / Espetáculo:</label>
-          <input id="create-modal-title" class="input" placeholder="ex: Festival de Verão 2026, Peça Hamlet, Gala..." style="width: 100%; font-size: 0.95rem;" autocomplete="off">
-        </div>
-
-        <div style="margin-bottom: 14px; text-align: left;">
-          <label style="display: block; font-size: 0.8rem; font-weight: 700; color: var(--text-muted); margin-bottom: 6px;">Nome do Palco Inicial <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 500;">(opcional — por defeito igual ao evento):</span></label>
-          <input id="create-modal-stage-name" class="input" placeholder="Deixe em branco para usar o nome do evento (ou ex: Palco 1, Palco Sunset...)" style="width: 100%; font-size: 0.9rem;" autocomplete="off">
-        </div>
-
-        <div style="margin-bottom: 16px; text-align: left;">
-          <label style="display: block; font-size: 0.8rem; font-weight: 700; color: var(--text-muted); margin-bottom: 6px;">Número de Palcos no Evento:</label>
-          <div style="display: flex; align-items: center; gap: 10px;">
-            <button id="create-modal-stages-minus" type="button" class="btn btn-sm" style="padding: 8px 16px; font-size: 1.2rem; font-weight: 800;">−</button>
-            <input id="create-modal-stages-count" type="number" min="1" max="20" value="1" style="width: 70px; text-align: center; font-size: 1.2rem; font-weight: 800; background: rgba(255,255,255,0.06); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: #fff; padding: 6px;">
-            <button id="create-modal-stages-plus" type="button" class="btn btn-sm" style="padding: 8px 16px; font-size: 1.2rem; font-weight: 800;">+</button>
-            <span style="font-size: 0.75rem; color: var(--text-muted);">(1 por defeito)</span>
-          </div>
-        </div>
-
-        <div style="background: rgba(56, 139, 253, 0.08); border: 1px dashed var(--border-subtle); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 18px; text-align: center;">
-          <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">PIN Aleatório Gerado de 4 Dígitos:</div>
-          <div style="display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 4px;">
-            <span id="create-modal-generated-pin" style="font-size: 1.8rem; font-weight: 900; color: var(--text-primary); letter-spacing: 0.25em; font-family: var(--font-mono);">----</span>
-            <button id="create-modal-regen-pin" type="button" class="btn btn-sm" title="Gerar outro PIN" style="padding: 4px 8px; font-size: 0.8rem; background: var(--bg-surface); border: 1px solid var(--border-subtle);"><svg class="st-icon" viewBox="0 0 24 24" style="width:12px;height:12px;"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button>
-          </div>
-          <div style="font-size: 0.7rem; color: var(--text-primary); margin-top: 4px;">Este PIN é único e exclusivo deste evento para a sua equipa.</div>
-        </div>
-
-        <div style="display: flex; gap: 10px; justify-content: flex-end;">
-          <button id="create-modal-cancel" type="button" class="btn btn-sm" style="padding: 10px 18px;">Cancelar</button>
-          <button id="create-modal-confirm" type="button" class="btn btn-sm btn-primary" style="padding: 10px 22px; font-weight: 800;">Criar e Abrir Evento</button>
-        </div>
+        <div id="portal-events-list" class="events-list-box"></div>
       </div>
-    </div>
 
-    <!-- MODAL 3: Palavra-passe Master (Super Régie) -->
-    <div id="portal-master-modal" style="display: none; position: fixed; inset: 0; background: rgba(9,9,11,0.88); z-index: 99999; align-items: center; justify-content: center; padding: 16px;">
-      <div style="background: var(--bg-surface); border: 1.5px solid var(--border-subtle); border-radius: var(--radius-lg); max-width: 390px; width: 100%; padding: 24px; box-shadow: var(--shadow-lg); text-align: center;">
-        <svg class="st-icon" viewBox="0 0 24 24" style="width: 36px; height: 36px; stroke: #e4e4e7; margin-bottom: 6px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-        <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--text-primary); margin-bottom: 4px;">Acesso Super Régie Master</h3>
-        <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 16px;">Introduza a palavra-passe Master:</p>
-
-        <input id="master-modal-input" type="password" placeholder="Palavra-passe..." autocomplete="current-password" style="width: 100%; max-width: 250px; text-align: center; font-size: 1.15rem; font-weight: 700; padding: 10px 14px; background: rgba(255,255,255,0.06); border: 2px solid var(--border-subtle); border-radius: 12px; color: #fff; margin-bottom: 12px; outline: none;">
-
-        <div id="master-modal-error" style="display: none; color: #f85149; font-size: 0.82rem; font-weight: 700; margin-bottom: 14px;">Senha Master incorreta.</div>
-
-        <div style="display: flex; gap: 10px; justify-content: center; margin-top: 6px;">
-          <button id="master-modal-cancel" type="button" class="btn btn-sm" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); color: var(--text-main); padding: 10px 18px;">Cancelar</button>
-          <button id="master-modal-confirm" type="button" class="btn btn-sm btn-primary" style="padding: 10px 22px; font-weight: 800;">Entrar</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- MODAL 4: Ações Rápidas Master (Quando já está ativo) -->
-    <div id="portal-master-active-modal" style="display: none; position: fixed; inset: 0; background: rgba(9,9,11,0.88); z-index: 99999; align-items: center; justify-content: center; padding: 16px;">
-      <div style="background: var(--bg-surface); border: 1.5px solid var(--border-subtle); border-radius: var(--radius-lg); max-width: 390px; width: 100%; padding: 24px; box-shadow: var(--shadow-lg); text-align: center;">
-        <svg class="st-icon" viewBox="0 0 24 24" style="width: 36px; height: 36px; stroke: #e4e4e7; margin-bottom: 6px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-        <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--text-primary); margin-bottom: 4px;">Modo Master Ativo</h3>
-        <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 18px;">Acesso total de produção ativo:</p>
-
-        <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px;">
-          <a href="master.html" class="btn btn-primary" style="padding: 12px; font-weight: 800; text-decoration: none;">Abrir Painel Super Régie</a>
-          <button id="master-active-create-btn" type="button" class="btn" style="padding: 12px; font-weight: 700; background: var(--bg-surface); border: 1px solid var(--border-subtle); color: var(--text-main);">+ Criar Novo Evento</button>
-          <button id="master-active-logout-btn" type="button" class="btn btn-danger" style="padding: 10px; font-weight: 700;">Sair do Modo Master</button>
-        </div>
-
-        <button id="master-active-close-btn" type="button" class="btn btn-sm" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); color: var(--text-main);">Fechar</button>
-      </div>
+      <footer class="sf-footer">
+        ShowFlow App • <span style="background: var(--bg-secondary); color: var(--text-secondary); padding: 2px 7px; border-radius: var(--radius-sm); border: 1px solid var(--border); font-weight: 600;">v2.33</span>
+      </footer>
     </div>
 
     <!-- ═══════════════════════════════════════════════════════════════ -->
-    <!-- VIEW 2: MENU DO EVENTO                                          -->
+    <!-- VISTA 2: MENU DO EVENTO SELECIONADO                             -->
     <!-- ═══════════════════════════════════════════════════════════════ -->
     <div id="view-hub" style="display: none;">
-      <!-- Header do Evento com botão de voltar ao portal -->
-      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
-        <button id="hub-back-to-portal-btn" type="button" class="btn btn-sm" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); color: var(--text-main); font-weight: 700; display: flex; align-items: center; gap: 6px;">
-          <span>←</span> Escolher Outro Evento
-        </button>
+      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+        <button id="hub-back-to-portal-btn" type="button" class="btn btn-sm">← Os Meus Eventos</button>
         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-          <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Evento:</span>
-          <span id="hub-current-event-name" style="font-size: 0.95rem; font-weight: 800; color: #3fb950;"></span>
-          <span id="hub-event-type-badge" style="font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 6px;"></span>
+          <span id="hub-current-event-name" style="font-size: 0.95rem; font-weight: 700; color: #4ade80;"></span>
+          <span id="hub-event-type-badge" class="event-code-pill"></span>
           <span id="hub-current-stage-badge" class="event-code-pill" style="display: none;"></span>
-          <a id="hub-master-link-top" href="master.html" class="btn btn-sm" style="display: none; background: rgba(56, 139, 253, 0.15); border: 1px solid var(--border-subtle); color: var(--text-primary); font-weight: 800; text-decoration: none;">Super Régie</a>
+          <a id="hub-master-link-top" href="master.html" class="btn btn-sm btn-primary" style="display: none;">Painel de Gestão</a>
         </div>
       </div>
 
-      <!-- Header Principal -->
-      <div class="hub-header" style="margin-bottom: 16px;">
-        <button type="button" class="hub-logo-btn" id="hub-secret-clock-btn" style="background: none; border: none; cursor: pointer; padding: 0; margin-bottom: 10px; line-height: 1; -webkit-tap-highlight-color: transparent; outline: none; touch-action: manipulation;" title="Acesso Master"><img src="icon.svg?v=2.32" alt="ShowFlow Logo" width="56" height="56" style="border-radius: 8px; border: 1px solid var(--border-light); display: inline-block;"></button>
-        <h1 class="hub-title" id="hub-title-display">ShowFlow</h1>
-        <p class="hub-sub">Sincronização em Tempo Real para Eventos & Palcos</p>
-      </div>
-
-      <!-- Caixa de Troca de Eventos (Visível quando há múltiplos eventos ou modo Master) -->
-      <div id="hub-master-events-card" class="room-card" style="display: none; margin-bottom: 20px; border: 1px solid var(--border-subtle); background: var(--bg-surface);">
-        <div class="room-label" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
-          <span id="hub-events-card-title" style="color: var(--text-primary); display: flex; align-items: center; gap: 6px; font-weight: 800;">
-            Trocar de Evento (Acesso Master Régie)
-          </span>
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <button id="hub-portal-link-btn" type="button" class="btn btn-sm" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); color: var(--text-main); font-weight: 700; padding: 4px 10px; border-radius: var(--radius-sm); font-size: 0.74rem;">Ver Todos os Eventos (Portal)</button>
-            <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 600; text-transform: none;">
-              Clique para mudar
-            </span>
-          </div>
-        </div>
-        <div id="hub-master-events-list" class="events-list-box" style="max-height: 260px; overflow-y: auto;">
-          <!-- Injetado por JS -->
-        </div>
-      </div>
-
-      <!-- Seletor de Palcos (só é mostrado se o evento tiver mais de 1 palco) -->
-      <div id="hub-stages-box" style="display: none; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 14px 18px; margin-bottom: 20px;">
-        <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; text-align: center; margin-bottom: 10px;">
-          Palcos deste Evento (clique para alternar):
-        </div>
+      <div id="hub-stages-box" style="display: none; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 12px 14px; margin-bottom: 14px;">
+        <div style="font-size: 0.72rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; text-align: center; margin-bottom: 8px;">Palcos deste Evento</div>
         <div id="hub-stages-pills" style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;"></div>
       </div>
 
-      <input id="hub-room" type="hidden" value="PALCO1">
-
-      <!-- Container 1: Modos de Concerto & Espetáculo ao Vivo -->
       <div id="hub-grid-concert" class="modes-grid">
-        <!-- Modo Configurador -->
-        <a id="card-controller" href="controller.html" class="mode-card">
-          <div class="mode-icon"><svg class="st-icon" viewBox="0 0 24 24" style="width:28px;height:28px;stroke:#388bfd;"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><circle cx="4" cy="12" r="2"/><circle cx="12" cy="10" r="2"/><circle cx="20" cy="14" r="2"/></svg></div>
-          <div class="mode-info">
-            <div class="mode-name">Configurador</div>
-            <div class="mode-desc">Painel completo para PC. Criar timers, durações, cores e alertas.</div>
-          </div>
-          <span class="mode-badge">PC / Configurador</span>
+        <a id="card-controller" href="controller.html" class="mode-card" data-req="controller">
+          <div class="mode-name">Configurador / Programação</div>
+          <div class="mode-desc">Criar timers, durações, cores, lineup multi-dia e alertas.</div>
+          <span class="mode-badge">Programador / Org</span>
         </a>
 
-        <!-- Modo Operador (Mobile Safari) -->
-        <a id="card-operator" href="operator.html" class="mode-card">
-          <div class="mode-icon"><svg class="st-icon" viewBox="0 0 24 24" style="width:28px;height:28px;stroke:#388bfd;"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
-          <div class="mode-info">
-            <div class="mode-name">Modo Operador</div>
-            <div class="mode-desc">Otimizado para telemóvel/Safari. Botões grandes, +1m/-1m e mensagens rápidas.</div>
-          </div>
-          <span class="mode-badge">iPhone / Mobile</span>
+        <a id="card-operator" href="operator.html" class="mode-card" data-req="operator">
+          <div class="mode-name">Modo Operador</div>
+          <div class="mode-desc">Controlo rápido de palco em telemóvel (+1m/-1m, Play/Pause, mensagens).</div>
+          <span class="mode-badge">Operador</span>
         </a>
 
-        <!-- Modo Palco -->
-        <a id="card-viewer" href="viewer.html" class="mode-card">
-          <div class="mode-icon"><svg class="st-icon" viewBox="0 0 24 24" style="width:28px;height:28px;stroke:#388bfd;"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg></div>
-          <div class="mode-info">
-            <div class="mode-name">Modo de Palco</div>
-            <div class="mode-desc">Ecrã inteiro limpo com números gigantes e alertas para o apresentador.</div>
-          </div>
-          <span class="mode-badge">Ecrã de Palco / Monitor</span>
+        <a id="card-viewer" href="viewer.html" class="mode-card" data-req="view">
+          <div class="mode-name">Modo de Palco</div>
+          <div class="mode-desc">Countdown gigante de alto contraste para palco e monitores.</div>
+          <span class="mode-badge">Palco / TV</span>
         </a>
 
-        <!-- Modo Lista (Lineup & Horários) -->
-        <a id="card-lineup" href="lineup.html" class="mode-card">
-          <div class="mode-icon"><svg class="st-icon" viewBox="0 0 24 24" style="width:28px;height:28px;stroke:#388bfd;"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg></div>
-          <div class="mode-info">
-            <div class="mode-name">Modo Lista</div>
-            <div class="mode-desc">Apresentação com a lista completa de artistas, horários e quem está em palco.</div>
-          </div>
+        <a id="card-lineup" href="lineup.html" class="mode-card" data-req="view">
+          <div class="mode-name">Modo Lista (Lineup)</div>
+          <div class="mode-desc">Lista completa de artistas, horários previstos e estado em palco.</div>
           <span class="mode-badge">Backstage / Camarim</span>
         </a>
 
-        <!-- Modo Régies (FOH, Palco & Técnico Mobile) -->
-        <a id="card-regies" href="regies.html" class="mode-card" style="border: 1px solid var(--border-subtle); background: var(--bg-surface);">
-          <div class="mode-icon"><svg class="st-icon" viewBox="0 0 24 24" style="width:28px;height:28px;stroke:#388bfd;"><rect x="2" y="3" width="20" height="14" rx="2"/><circle cx="8" cy="10" r="2"/><circle cx="16" cy="10" r="2"/></svg></div>
-          <div class="mode-info">
-            <div class="mode-name" style="color: var(--text-primary);">Modo Régies (FOH, Palco & Técnico)</div>
-            <div class="mode-desc">Comunicação FOH ↔ Palco e Modo Técnico Mobile: acompanhamento de palco e avisos de SM sem chamadas de intercom.</div>
-            <div style="display: flex; gap: 6px; justify-content: center; margin-top: 8px; flex-wrap: wrap;">
-              <span class="mode-badge">FOH</span>
-              <span class="mode-badge">Palco</span>
-              <span class="mode-badge" style="border: 1px solid rgba(46, 160, 67, 0.4); color: #3fb950;">Técnico Mobile</span>
-            </div>
-          </div>
-          <span class="mode-badge" style="border-color: var(--border-subtle);">FOH • Palco • Técnico</span>
+        <a id="card-regies" href="regies.html" class="mode-card" data-req="regies">
+          <div class="mode-name">Modo Régies (FOH / Palco)</div>
+          <div class="mode-desc">Comunicação FOH ↔ Palco e acompanhamento de alinhamento.</div>
+          <span class="mode-badge">FOH • Palco</span>
         </a>
 
-        <!-- Modo Master / Super Régie -->
-        <a id="card-master" href="master.html" class="mode-card" style="border: 1px solid var(--border-subtle); background: var(--bg-surface);">
-          <div class="mode-icon"><svg class="st-icon" viewBox="0 0 24 24" style="width:28px;height:28px;stroke:#388bfd;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
-          <div class="mode-info">
-            <div class="mode-name" style="color: var(--text-primary);">Painel Master (Super Régie)</div>
-            <div class="mode-desc">Exclusivo: ver dispositivos online, mudar ecrãs remotamente, apagar palcos e multiview.</div>
-          </div>
-          <span class="mode-badge" style="border-color: var(--border-subtle);">Acesso Restrito</span>
+        <a id="card-regies-tech" href="regies.html?station=tech" class="mode-card" data-req="tech">
+          <div class="mode-name">Modo Técnico Mobile</div>
+          <div class="mode-desc">Entra já identificado com o seu email para avisos e confirmações ACK.</div>
+          <span class="mode-badge">Técnico Identificado</span>
+        </a>
+
+        <a id="card-master" href="master.html" class="mode-card" data-req="organizer">
+          <div class="mode-name">Painel de Gestão</div>
+          <div class="mode-desc">Dispositivos online, vincular TVs (QR/6 dígitos), equipa por email e encerramento.</div>
+          <span class="mode-badge">Master / Organizador</span>
         </a>
       </div>
 
-      <!-- Container 2: Modos de Teatro & Artes Cénicas -->
       <div id="hub-grid-theatre" class="modes-grid" style="display: none;">
-        <!-- Modo Jess (Diretora de Cena) -->
-        <a id="card-dc" href="dc.html" class="mode-card" style="border: 1px solid var(--border-subtle); background: var(--bg-surface);">
-          <div class="mode-icon"><svg class="st-icon" viewBox="0 0 24 24" style="width:28px;height:28px;stroke:#388bfd;"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
-          <div class="mode-info">
-            <div class="mode-name" style="color: #fff; font-size: 1.15rem; font-weight: 800;">Modo Jess (Diretora de Cena)</div>
-            <div class="mode-desc">Ecrã Master para Teatro: guião da peça lado a lado com deixas sequenciais (STANDBY & GO com Barra de Espaço), checklists de afinação e telemetria.</div>
-          </div>
-          <span class="mode-badge" style="border: 1px solid var(--border-subtle); font-weight: 700;">Ecrã Master / Jess</span>
+        <a id="card-dc" href="dc.html" class="mode-card" data-req="dc">
+          <div class="mode-name">Modo Jess (Diretora de Cena)</div>
+          <div class="mode-desc">Guião com deixas STANDBY/GO, checklists pré-show e telemetria.</div>
+          <span class="mode-badge">Direção de Cena</span>
         </a>
 
-        <!-- Postos Técnicos (Cue Station) por Departamento -->
-        <div id="card-cuestation-wrapper" style="grid-column: 1 / -1; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 18px;">
-          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
-            <div style="display: flex; align-items: center; gap: 10px;">
-              <svg class="st-icon" viewBox="0 0 24 24" style="width:22px;height:22px;stroke:#388bfd;"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-              <div>
-                <div style="color: var(--text-primary); font-size: 1.15rem; font-weight: 800;">Postos Técnicos (Cue Station)</div>
-                <div style="color: var(--text-muted); font-size: 0.82rem;">Acesso exclusivo por equipa: canal isolado sem cruzamento de deixas ou afinações.</div>
-              </div>
-            </div>
-            <span class="mode-badge" style="border: 1px solid var(--border-subtle); font-weight: 700;">Canais Isolados</span>
-          </div>
+        <a id="card-master-theatre" href="master.html" class="mode-card" data-req="organizer">
+          <div class="mode-name">Painel de Gestão</div>
+          <div class="mode-desc">Gerir TVs/postos técnicos, emails autorizados e encerramento do evento.</div>
+          <span class="mode-badge">Master / Organizador</span>
+        </a>
 
-          <!-- Botões Diretos de Cada Equipa -->
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 10px;">
-            <a class="btn cs-dept-hub-link" data-dept="Som" href="cue-station.html?dept=Som" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); color: var(--text-main); font-weight: 700; padding: 12px 10px; border-radius: var(--radius-sm); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; text-decoration: none;">
-              <svg class="st-icon" viewBox="0 0 24 24" style="width:20px;height:20px;stroke:#388bfd;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-              <span style="font-size: 0.92rem;">Posto SOM</span>
-              <small style="font-size: 0.68rem; opacity: 0.8;">Deixas & Afinações</small>
-            </a>
-            <a class="btn cs-dept-hub-link" data-dept="Luz" href="cue-station.html?dept=Luz" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); color: var(--text-main); font-weight: 700; padding: 12px 10px; border-radius: var(--radius-sm); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; text-decoration: none;">
-              <svg class="st-icon" viewBox="0 0 24 24" style="width:20px;height:20px;stroke:#d29922;"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-              <span style="font-size: 0.92rem;">Posto LUZ</span>
-              <small style="font-size: 0.68rem; opacity: 0.8;">Deixas & Afinações</small>
-            </a>
-            <a class="btn cs-dept-hub-link" data-dept="Maquinaria" href="cue-station.html?dept=Maquinaria" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); color: var(--text-main); font-weight: 700; padding: 12px 10px; border-radius: var(--radius-sm); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; text-decoration: none;">
-              <svg class="st-icon" viewBox="0 0 24 24" style="width:20px;height:20px;stroke:#8b949e;"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-              <span style="font-size: 0.92rem;">Posto MAQ</span>
-              <small style="font-size: 0.68rem; opacity: 0.8;">Cenário & Varas</small>
-            </a>
-            <a class="btn cs-dept-hub-link" data-dept="Vídeo" href="cue-station.html?dept=Vídeo" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); color: var(--text-main); font-weight: 700; padding: 12px 10px; border-radius: var(--radius-sm); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; text-decoration: none;">
-              <svg class="st-icon" viewBox="0 0 24 24" style="width:20px;height:20px;stroke:#388bfd;"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
-              <span style="font-size: 0.92rem;">Posto VÍDEO</span>
-              <small style="font-size: 0.68rem; opacity: 0.8;">Projeção & Telas</small>
-            </a>
-            <a class="btn cs-dept-hub-link" data-dept="Coxias" href="cue-station.html?dept=Coxias" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); color: var(--text-main); font-weight: 700; padding: 12px 10px; border-radius: var(--radius-sm); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; text-decoration: none;">
-              <svg class="st-icon" viewBox="0 0 24 24" style="width:20px;height:20px;stroke:#bc8cff;"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-              <span style="font-size: 0.92rem;">Posto COXIA</span>
-              <small style="font-size: 0.68rem; opacity: 0.8;">Atores & Adereços</small>
-            </a>
+        <div id="card-cuestation-wrapper" style="grid-column: 1 / -1; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px;">
+          <div style="font-size: 0.92rem; font-weight: 700; margin-bottom: 10px;">Postos Técnicos (Cue Station)</div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px;">
+            <a class="btn btn-sm cs-dept-hub-link" data-dept="Som" href="cue-station.html?dept=Som">Posto SOM</a>
+            <a class="btn btn-sm cs-dept-hub-link" data-dept="Luz" href="cue-station.html?dept=Luz">Posto LUZ</a>
+            <a class="btn btn-sm cs-dept-hub-link" data-dept="Maquinaria" href="cue-station.html?dept=Maquinaria">Posto MAQ</a>
+            <a class="btn btn-sm cs-dept-hub-link" data-dept="Vídeo" href="cue-station.html?dept=Vídeo">Posto VÍDEO</a>
+            <a class="btn btn-sm cs-dept-hub-link" data-dept="Coxias" href="cue-station.html?dept=Coxias">Posto COXIA</a>
           </div>
         </div>
       </div>
 
-      <!-- Share / QR Code Box -->
-      <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 14px;">
-        <button id="toggle-qr-btn" class="btn btn-sm" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); color: var(--text-muted);">
-          Mostrar QR Code para abrir noutro dispositivo
-        </button>
-        <div id="qr-container" style="display: none; margin-top: 8px; padding: 16px; background: #fff; border-radius: var(--radius-md); width: fit-content; margin-left: auto; margin-right: auto; text-align: center;">
-          <img id="qr-img" src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=https://joaobritold.github.io/intelligent-nobel/public/" alt="QR Code" style="width: 180px; height: 180px; display: block;">
-          <div style="color: #111; font-size: 0.75rem; font-weight: 700; margin-top: 6px;">Aponte a câmara do telemóvel</div>
-        </div>
-      </div>
-
-      <!-- Version Footer -->
-      <footer style="text-align: center; margin-top: 16px; font-size: 0.7rem; color: var(--text-muted); font-family: var(--font-mono);">
-        ShowFlow App • <span style="background: var(--bg-secondary); color: var(--text-secondary); padding: 2px 7px; border-radius: var(--radius-sm); border: 1px solid var(--border); font-weight: 600;">v2.32</span>
+      <footer class="sf-footer">
+        ShowFlow App • <span style="background: var(--bg-secondary); color: var(--text-secondary); padding: 2px 7px; border-radius: var(--radius-sm); border: 1px solid var(--border); font-weight: 600;">v2.33</span>
       </footer>
     </div>
   </div>
 
-  <script src="js/auth.js?v=2.32"></script>
-  <script src="js/st-icons.js?v=2.32"></script>
-  <script src="js/mqtt.min.js?v=2.32"></script>
-  <script src="js/pwa.js?v=2.32"></script>
-  <script src="js/local-sync.js?v=2.32"></script>
+  <!-- MODAL: PIN 4 dígitos de Régies -->
+  <div id="regie-pin-modal" class="modal-backdrop">
+    <div class="modal-box" style="text-align: center; max-width: 360px;">
+      <h3 style="font-size: 1.15rem; font-weight: 700;">Acesso Régies (FOH / Palco)</h3>
+      <p style="font-size: 0.82rem; color: var(--text-secondary);">Introduza o código de 4 dígitos do evento:</p>
+      <input id="regie-pin-input" class="sf-input" type="tel" inputmode="numeric" maxlength="4" pattern="[0-9]*" placeholder="••••" autocomplete="off" style="text-align: center; font-family: var(--font-mono); font-size: 2rem !important; font-weight: 800; letter-spacing: 0.35em;">
+      <div id="regie-pin-error" class="auth-msg err"></div>
+      <div style="display: flex; gap: 8px; justify-content: center;">
+        <button id="regie-pin-cancel" type="button" class="btn btn-sm">Cancelar</button>
+        <button id="regie-pin-confirm" type="button" class="btn btn-sm btn-primary">Entrar em Régies</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Criar Novo Evento -->
+  <div id="portal-create-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="font-size: 1.15rem; font-weight: 700;">Criar Novo Evento</h3>
+
+      <div>
+        <label class="field-label">Tipo de Produção</label>
+        <div style="display: flex; gap: 8px;">
+          <button type="button" id="create-type-concert-btn" class="btn btn-sm btn-primary" style="flex: 1;">Concerto / Festival</button>
+          <button type="button" id="create-type-theatre-btn" class="btn btn-sm" style="flex: 1;">Teatro / Cénico</button>
+        </div>
+      </div>
+
+      <div>
+        <label class="field-label" for="create-modal-title">Nome do Evento / Espetáculo</label>
+        <input id="create-modal-title" class="sf-input" placeholder="Ex: Festival de Verão 2026" autocomplete="off">
+      </div>
+
+      <div>
+        <label class="field-label" for="create-modal-stage-name">Nome do Palco Inicial (opcional)</label>
+        <input id="create-modal-stage-name" class="sf-input" placeholder="Ex: Palco Principal" autocomplete="off">
+      </div>
+
+      <div>
+        <label class="field-label" for="create-modal-stages-count">Número de Palcos</label>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <button id="create-modal-stages-minus" type="button" class="btn btn-sm">−</button>
+          <input id="create-modal-stages-count" class="sf-input" type="number" min="1" max="20" value="1" style="width: 80px; text-align: center;">
+          <button id="create-modal-stages-plus" type="button" class="btn btn-sm">+</button>
+        </div>
+      </div>
+
+      <div id="create-owner-email-wrap" style="display: none;">
+        <label class="field-label" for="create-modal-owner-email">Email do Organizador (opcional — exclusivo Master)</label>
+        <input id="create-modal-owner-email" class="sf-input" type="email" placeholder="organizador@empresa.com" autocomplete="off">
+      </div>
+
+      <div style="background: var(--bg-primary); border: 1px dashed var(--border-light); border-radius: var(--radius); padding: 10px; text-align: center;">
+        <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Código Régies (4 dígitos)</div>
+        <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 4px;">
+          <span id="create-modal-generated-pin" style="font-family: var(--font-mono); font-size: 1.5rem; font-weight: 800; letter-spacing: 0.25em;">----</span>
+          <button id="create-modal-regen-pin" type="button" class="btn btn-sm">Gerar Outro</button>
+        </div>
+      </div>
+
+      <div id="create-modal-error" class="auth-msg err"></div>
+
+      <div style="display: flex; gap: 8px; justify-content: flex-end;">
+        <button id="create-modal-cancel" type="button" class="btn btn-sm">Cancelar</button>
+        <button id="create-modal-confirm" type="button" class="btn btn-sm btn-primary">Criar Evento</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+  <script src="js/supabase-client.js?v=2.33"></script>
+  <script src="js/auth.js?v=2.33"></script>
+  <script src="js/st-icons.js?v=2.33"></script>
+  <script src="js/pwa.js?v=2.33"></script>
   <script>
-    const hubClient = new StageTimerClient({
-      role: 'viewer',
-      room: 'PORTAL',
-    });
-    hubClient.connect();
+    (function () {
+      const params = new URLSearchParams(location.search);
+      const paramPair = (params.get('pair') || '').replace(/\D/g, '').slice(0, 6);
+      const forcedPortal = params.get('portal') === '1' || params.get('switch') === '1' || params.get('choose') === '1';
 
-    // DOM References
-    const $viewPortal = document.getElementById('view-portal');
-    const $viewHub = document.getElementById('view-hub');
-
-    // Portal
-    const $portalSecretClockBtn = document.getElementById('portal-secret-clock-btn');
-    const $portalMasterBar = document.getElementById('portal-master-bar');
-    const $portalEventsList = document.getElementById('portal-events-list');
-    const $portalBtnCreateEvent = document.getElementById('portal-btn-create-event');
-    const $portalBtnQuickCreate = document.getElementById('portal-btn-quick-create');
-    const $portalBtnClearAll = document.getElementById('portal-btn-clear-all');
-    const $portalLinkMasterPanel = document.getElementById('portal-link-master-panel');
-    const $portalBtnMasterLogout = document.getElementById('portal-btn-master-logout');
-
-    // Master Modals
-    const $masterModal = document.getElementById('portal-master-modal');
-    const $masterModalInput = document.getElementById('master-modal-input');
-    const $masterModalError = document.getElementById('master-modal-error');
-    const $masterModalCancel = document.getElementById('master-modal-cancel');
-    const $masterModalConfirm = document.getElementById('master-modal-confirm');
-
-    const $masterActiveModal = document.getElementById('portal-master-active-modal');
-    const $masterActiveCreateBtn = document.getElementById('master-active-create-btn');
-    const $masterActiveLogoutBtn = document.getElementById('master-active-logout-btn');
-    const $masterActiveCloseBtn = document.getElementById('master-active-close-btn');
-
-    // PIN Modal
-    const $pinModal = document.getElementById('portal-pin-modal');
-    const $pinModalTitle = document.getElementById('pin-modal-event-title');
-    const $pinModalInput = document.getElementById('pin-modal-input');
-    const $pinModalError = document.getElementById('pin-modal-error');
-    const $pinModalCancel = document.getElementById('pin-modal-cancel');
-    const $pinModalConfirm = document.getElementById('pin-modal-confirm');
-
-    // Create Modal
-    const $createModal = document.getElementById('portal-create-modal');
-    const $createTypeConcertBtn = document.getElementById('create-type-concert-btn');
-    const $createTypeTheatreBtn = document.getElementById('create-type-theatre-btn');
-    const $createTitle = document.getElementById('create-modal-title');
-    const $createStageName = document.getElementById('create-modal-stage-name');
-    const $createStagesCount = document.getElementById('create-modal-stages-count');
-    const $createStagesMinus = document.getElementById('create-modal-stages-minus');
-    const $createStagesPlus = document.getElementById('create-modal-stages-plus');
-    const $createGeneratedPin = document.getElementById('create-modal-generated-pin');
-    const $createRegenPin = document.getElementById('create-modal-regen-pin');
-    const $createCancel = document.getElementById('create-modal-cancel');
-    const $createConfirm = document.getElementById('create-modal-confirm');
-
-    // Hub
-    const $hubSecretClockBtn = document.getElementById('hub-secret-clock-btn');
-    const $hubMasterLinkTop = document.getElementById('hub-master-link-top');
-    const $hubMasterEventsCard = document.getElementById('hub-master-events-card');
-    const $hubMasterEventsList = document.getElementById('hub-master-events-list');
-    const $hubBackBtn = document.getElementById('hub-back-to-portal-btn');
-    const $hubCurrentEventName = document.getElementById('hub-current-event-name');
-    const $hubCurrentStageBadge = document.getElementById('hub-current-stage-badge');
-    const $hubStagesBox = document.getElementById('hub-stages-box');
-    const $hubStagesPills = document.getElementById('hub-stages-pills');
-    const $hubSuiteConcertBtn = document.getElementById('hub-suite-concert-btn');
-    const $hubSuiteTheatreBtn = document.getElementById('hub-suite-theatre-btn');
-    const $hubGridConcert = document.getElementById('hub-grid-concert');
-    const $hubGridTheatre = document.getElementById('hub-grid-theatre');
-    const $room = document.getElementById('hub-room');
-    const $controller = document.getElementById('card-controller');
-    const $operator = document.getElementById('card-operator');
-    const $viewer = document.getElementById('card-viewer');
-    const $lineup = document.getElementById('card-lineup');
-    const $regies = document.getElementById('card-regies');
-    const $dc = document.getElementById('card-dc');
-    const $cueStation = document.getElementById('card-cuestation');
-    const $toggleQr = document.getElementById('toggle-qr-btn');
-    const $qrContainer = document.getElementById('qr-container');
-    const $qrImg = document.getElementById('qr-img');
-
-    let selectedCreateType = 'concert';
-    let currentHubSuite = 'concert';
-
-    function tryEnterFullscreen() {
-      const el = document.documentElement;
-      const fn = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
-      if (fn) {
-        try {
-          const p = fn.call(el);
-          if (p && p.catch) p.catch(() => {});
-        } catch (e) {}
+      if (paramPair.length === 6) {
+        try { sessionStorage.setItem('stagetimer_pending_pair', paramPair); } catch (_) {}
       }
-    }
-    if ($viewer) $viewer.addEventListener('click', tryEnterFullscreen);
-    if ($lineup) $lineup.addEventListener('click', tryEnterFullscreen);
 
-    if ($toggleQr && $qrContainer) {
-      $toggleQr.addEventListener('click', () => {
-        const isHidden = $qrContainer.style.display === 'none';
-        $qrContainer.style.display = isHidden ? 'block' : 'none';
+      const $viewAuth = document.getElementById('view-auth');
+      const $viewPortal = document.getElementById('view-portal');
+      const $viewHub = document.getElementById('view-hub');
+
+      const $authForm = document.getElementById('auth-form');
+      const $authNameWrap = document.getElementById('auth-name-wrap');
+      const $authNameIn = document.getElementById('auth-name-input');
+      const $authEmailIn = document.getElementById('auth-email-input');
+      const $authPwdWrap = document.getElementById('auth-password-wrap');
+      const $authPwdIn = document.getElementById('auth-password-input');
+      const $authOtpWrap = document.getElementById('auth-otp-wrap');
+      const $authOtpIn = document.getElementById('auth-otp-input');
+      const $authSubmitBtn = document.getElementById('auth-submit-btn');
+      const $authMsg = document.getElementById('auth-msg');
+      const $authPairNotice = document.getElementById('auth-pair-notice');
+      const $authPairCodeHint = document.getElementById('auth-pair-code-hint');
+
+      const $portalEmail = document.getElementById('portal-user-email');
+      const $portalChip = document.getElementById('portal-user-role-chip');
+      const $portalLinkPair = document.getElementById('portal-link-pair-tv');
+      const $portalLinkPanel = document.getElementById('portal-link-panel');
+      const $portalBtnLogout = document.getElementById('portal-btn-logout');
+      const $portalBtnCreate = document.getElementById('portal-btn-create-event');
+      const $portalEventsHeading = document.getElementById('portal-events-heading');
+      const $portalEventsList = document.getElementById('portal-events-list');
+
+      const $hubBackBtn = document.getElementById('hub-back-to-portal-btn');
+      const $hubEventName = document.getElementById('hub-current-event-name');
+      const $hubTypeBadge = document.getElementById('hub-event-type-badge');
+      const $hubStageBadge = document.getElementById('hub-current-stage-badge');
+      const $hubMasterTop = document.getElementById('hub-master-link-top');
+      const $hubStagesBox = document.getElementById('hub-stages-box');
+      const $hubStagesPills = document.getElementById('hub-stages-pills');
+      const $hubGridConcert = document.getElementById('hub-grid-concert');
+      const $hubGridTheatre = document.getElementById('hub-grid-theatre');
+
+      const $pinModal = document.getElementById('regie-pin-modal');
+      const $pinInput = document.getElementById('regie-pin-input');
+      const $pinError = document.getElementById('regie-pin-error');
+      const $pinCancel = document.getElementById('regie-pin-cancel');
+      const $pinConfirm = document.getElementById('regie-pin-confirm');
+      const $openPinBtn = document.getElementById('open-regie-pin-btn');
+
+      const $createModal = document.getElementById('portal-create-modal');
+      const $createConcertBtn = document.getElementById('create-type-concert-btn');
+      const $createTheatreBtn = document.getElementById('create-type-theatre-btn');
+      const $createTitle = document.getElementById('create-modal-title');
+      const $createStageName = document.getElementById('create-modal-stage-name');
+      const $createStagesCount = document.getElementById('create-modal-stages-count');
+      const $createStagesMinus = document.getElementById('create-modal-stages-minus');
+      const $createStagesPlus = document.getElementById('create-modal-stages-plus');
+      const $createOwnerWrap = document.getElementById('create-owner-email-wrap');
+      const $createOwnerEmail = document.getElementById('create-modal-owner-email');
+      const $createGenPin = document.getElementById('create-modal-generated-pin');
+      const $createRegenPin = document.getElementById('create-modal-regen-pin');
+      const $createError = document.getElementById('create-modal-error');
+      const $createCancel = document.getElementById('create-modal-cancel');
+      const $createConfirm = document.getElementById('create-modal-confirm');
+
+      let authMode = 'password';
+      let otpSent = false;
+      let sessionState = null;
+      let myEvents = [];
+      let selectedEvent = null;
+      let selectedStageCode = '';
+      let createType = 'concert';
+
+      function esc(s) {
+        return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      }
+
+      function setAuthMsg(text, kind = 'err') {
+        if (!$authMsg) return;
+        $authMsg.className = `auth-msg ${kind}`;
+        $authMsg.textContent = text || '';
+      }
+
+      function showView(which) {
+        if ($viewAuth) $viewAuth.style.display = which === 'auth' ? 'flex' : 'none';
+        if ($viewPortal) $viewPortal.style.display = which === 'portal' ? 'block' : 'none';
+        if ($viewHub) $viewHub.style.display = which === 'hub' ? 'block' : 'none';
+      }
+
+      function setAuthTab(mode) {
+        authMode = mode;
+        otpSent = false;
+        document.querySelectorAll('.auth-tab').forEach(t => t.classList.toggle('active', t.dataset.authTab === mode));
+        if ($authNameWrap) $authNameWrap.style.display = mode === 'signup' ? '' : 'none';
+        if ($authPwdWrap) $authPwdWrap.style.display = mode === 'otp' ? 'none' : '';
+        if ($authOtpWrap) $authOtpWrap.style.display = 'none';
+        if ($authPwdIn) $authPwdIn.setAttribute('autocomplete', mode === 'signup' ? 'new-password' : 'current-password');
+        if ($authSubmitBtn) {
+          $authSubmitBtn.textContent = mode === 'signup' ? 'Criar Conta' : (mode === 'otp' ? 'Enviar Código' : 'Entrar');
+        }
+        setAuthMsg('');
+      }
+
+      document.querySelectorAll('.auth-tab').forEach(tab => {
+        tab.addEventListener('click', () => setAuthTab(tab.dataset.authTab));
       });
-    }
 
-    const params = new URLSearchParams(location.search);
-    const paramEvent = (params.get('event') || '').trim().toUpperCase();
-    const paramPin = (params.get('pin') || '').trim();
-    const paramRoom = (params.get('room') || '').trim().toUpperCase();
+      const pendingPair = (() => {
+        try { return sessionStorage.getItem('stagetimer_pending_pair') || paramPair; } catch (_) { return paramPair; }
+      })();
+      if (pendingPair && pendingPair.length === 6 && $authPairNotice && $authPairCodeHint) {
+        $authPairCodeHint.textContent = `${pendingPair.slice(0, 3)} ${pendingPair.slice(3)}`;
+        $authPairNotice.style.display = 'block';
+      }
 
-    // Clean address bar if dangling ?room
-    if (location.search === '?room' || (params.has('room') && !paramRoom)) {
-      try {
-        window.history.replaceState({}, document.title, location.pathname);
-      } catch (_) {}
-    }
+      function roleLabel(role) {
+        const map = {
+          master: 'Master',
+          organizer: 'Organizador',
+          controller: 'Programador',
+          operator: 'Operador',
+          dc: 'Direção de Cena',
+          tech: 'Técnico'
+        };
+        return map[role] || role;
+      }
 
-    const isRevoked = params.get('revoked') === '1' || params.get('disconnected') === '1';
-    if (isRevoked) {
-      try {
-        sessionStorage.clear();
-        localStorage.removeItem('stagetimer_master_active');
-        localStorage.removeItem('stagetimer_master_auth_v12');
-        localStorage.removeItem('stagetimer_auth_unlocked');
-        localStorage.removeItem('stagetimer_unlocked_event');
-        localStorage.removeItem('stagetimer_device_room');
-        localStorage.removeItem('stagetimer_last_room');
-        localStorage.removeItem('stagetimer_auth_admin');
-        localStorage.removeItem('stagetimer_auth_operator');
-        const allKeys = Object.keys(localStorage);
-        for (let i = 0; i < allKeys.length; i++) {
-          const k = allKeys[i];
-          if (
-            k.startsWith('stagetimer_auth') ||
-            k.startsWith('stagetimer_master') ||
-            k.startsWith('stagetimer_unlocked')
-          ) {
-            localStorage.removeItem(k);
+      function renderPortal() {
+        const prof = sessionState?.profile;
+        const isMaster = Boolean(sessionState?.isMaster);
+        const hasOrganizer = isMaster || myEvents.some(e => e.isOrganizer);
+
+        if ($portalEmail) $portalEmail.textContent = prof?.full_name ? `${prof.full_name} (${prof.email})` : (prof?.email || '');
+        if ($portalChip) {
+          if (isMaster) {
+            $portalChip.textContent = 'MASTER GLOBAL';
+            $portalChip.className = 'role-chip is-master';
+          } else if (hasOrganizer) {
+            $portalChip.textContent = 'ORGANIZADOR';
+            $portalChip.className = 'role-chip is-organizer';
+          } else {
+            $portalChip.textContent = 'EQUIPA';
+            $portalChip.className = 'role-chip';
           }
         }
-      } catch (_) {}
-    }
 
-    let isMasterActive = !isRevoked && (
-      sessionStorage.getItem('stagetimer_master_active') === '1' ||
-      localStorage.getItem('stagetimer_master_active') === '1' ||
-      sessionStorage.getItem('stagetimer_master_auth_v12') === 'true' ||
-      localStorage.getItem('stagetimer_master_auth_v12') === 'true'
-    );
+        if ($portalLinkPair) $portalLinkPair.style.display = hasOrganizer ? 'inline-flex' : 'none';
+        if ($portalLinkPanel) {
+          $portalLinkPanel.style.display = hasOrganizer ? 'inline-flex' : 'none';
+          $portalLinkPanel.textContent = isMaster ? 'Painel Master (Todos)' : 'Painel do Organizador';
+        }
+        if ($portalBtnCreate) $portalBtnCreate.style.display = 'inline-flex';
+        if ($portalEventsHeading) {
+          $portalEventsHeading.textContent = isMaster ? `Todos os Eventos (${myEvents.length})` : `Os Meus Eventos (${myEvents.length})`;
+        }
 
-    if (isMasterActive) {
-      try {
-        sessionStorage.setItem('stagetimer_master_active', '1');
-        localStorage.setItem('stagetimer_master_active', '1');
-        sessionStorage.setItem('stagetimer_master_auth_v12', 'true');
-        localStorage.setItem('stagetimer_master_auth_v12', 'true');
-        sessionStorage.setItem('stagetimer_auth_unlocked', 'true');
-        localStorage.setItem('stagetimer_auth_unlocked', 'true');
-      } catch (_) {}
-    }
-
-    let forcedPortalMode = false;
-    if (params.get('portal') === '1' || params.get('switch') === '1' || params.get('choose') === '1') {
-      forcedPortalMode = true;
-      if (!isMasterActive) {
-        try {
-          sessionStorage.removeItem('stagetimer_unlocked_event');
-          localStorage.removeItem('stagetimer_unlocked_event');
-        } catch (_) {}
-      }
-    }
-
-    let currentUnlockedEventCode = '';
-    let selectedRoom = '';
-    let pendingPinEventCode = '';
-
-    // Direct link with ?event=...&pin=... (WhatsApp / QR code invitation)
-    if (!isRevoked && paramEvent && paramPin) {
-      const verifyRes = hubClient.verifyEventPin(paramEvent, paramPin);
-      if (verifyRes.valid) {
-        currentUnlockedEventCode = paramEvent;
-        sessionStorage.setItem('stagetimer_unlocked_event', paramEvent);
-        localStorage.setItem('stagetimer_unlocked_event', paramEvent);
-      }
-    }
-
-    function escapeHtml(str) {
-      return String(str || '').replace(/[&<>"']/g, (m) => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
-    }
-
-    function renderMasterBar() {
-      if ($portalMasterBar) {
-        $portalMasterBar.style.display = isMasterActive ? 'flex' : 'none';
-      }
-      if ($hubMasterLinkTop) {
-        $hubMasterLinkTop.style.display = isMasterActive ? 'inline-flex' : 'none';
-      }
-      if ($hubMasterEventsCard) {
-        $hubMasterEventsCard.style.display = (isMasterActive && $viewHub && $viewHub.style.display !== 'none') ? 'block' : 'none';
-      }
-      const $cardMaster = document.getElementById('card-master');
-      if ($cardMaster) {
-        $cardMaster.style.display = isMasterActive ? '' : 'none';
-      }
-    }
-
-    function renderPortalEvents() {
-      if (!$portalEventsList) return;
-      const allEvents = hubClient.getEventsList();
-
-      if (allEvents.length === 0) {
-        $portalEventsList.innerHTML = `
-          <div style="text-align: center; padding: 32px 16px; color: var(--text-muted);">
-            <div style="margin-bottom: 8px;"><svg class="st-icon" viewBox="0 0 24 24" style="width:36px;height:36px;stroke:#388bfd;"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></div>
-            <div style="font-size: 1.1rem; font-weight: 700; color: #fff;">Nenhum evento ativo no momento.</div>
-            <div style="font-size: 0.82rem; margin-top: 6px; color: var(--text-muted);">
-              ${isMasterActive ? 'Carregue no botão abaixo para criar o seu primeiro evento com os palcos desejados.' : 'Aguarde que a Régie Master crie um evento ou use o acesso Master.'}
+        if (!$portalEventsList) return;
+        if (myEvents.length === 0) {
+          $portalEventsList.innerHTML = `
+            <div style="text-align: center; padding: 28px 14px; color: var(--text-muted); font-size: 0.86rem;">
+              <strong style="color: var(--text-primary); display: block; margin-bottom: 6px;">Ainda não tem eventos atribuídos.</strong>
+              Crie um novo evento acima ou peça ao Organizador para autorizar o email <strong>${esc(prof?.email || '')}</strong>.
             </div>
-            ${isMasterActive ? `
-              <button type="button" id="portal-btn-create-first" class="btn btn-primary" style="margin-top: 14px; padding: 10px 20px; font-weight: 800;">
-                + Criar o Primeiro Evento
-              </button>
-            ` : ''}
-          </div>
-        `;
-        const firstBtn = document.getElementById('portal-btn-create-first');
-        if (firstBtn && $portalBtnCreateEvent) {
-          firstBtn.addEventListener('click', () => $portalBtnCreateEvent.click());
+          `;
+          return;
         }
-        return;
-      }
 
-      $portalEventsList.innerHTML = allEvents.map(ev => {
-        const isTheatre = ev.eventType === 'theatre';
-        const count = ev.stagesCount || (ev.stages ? ev.stages.length : 1);
-        const firstStageName = (ev.stages && ev.stages[0]?.name || '').trim();
-        const evTitle = (ev.title || ev.code || '').trim();
-        const hasCustomStage = firstStageName && firstStageName.toLowerCase() !== evTitle.toLowerCase();
-        let stageLabel = count > 1 ? `${count} palcos` : '1 palco';
-        if (count === 1 && hasCustomStage) {
-          stageLabel = `1 palco (${firstStageName})`;
-        }
-        const typeBadge = isTheatre
-          ? `<span style="background: rgba(56, 139, 253, 0.15); color: var(--text-primary); font-weight: 700; font-size: 0.72rem; padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(56, 139, 253, 0.3);">Teatro</span>`
-          : `<span style="background: rgba(46, 160, 67, 0.15); color: #3fb950; font-weight: 700; font-size: 0.72rem; padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(46, 160, 67, 0.3);">Concerto</span>`;
-        const pinBadge = isMasterActive
-          ? `<span style="background: var(--bg-surface); color: var(--text-primary); font-weight: 700; font-family: var(--font-mono); padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border-subtle); font-size: 0.82rem;">PIN: ${escapeHtml(ev.pin)}</span>`
-          : '';
+        $portalEventsList.innerHTML = myEvents.map(ev => {
+          const isEnded = ev.status === 'ended';
+          const isTheatre = ev.event_type === 'theatre';
+          const stagesCount = Array.isArray(ev.stages) ? ev.stages.length : 1;
+          const statusChip = isEnded
+            ? '<span class="event-code-pill" style="color:#f87171; border-color:rgba(239,68,68,0.4);">Encerrado</span>'
+            : '<span class="event-code-pill" style="color:#4ade80; border-color:rgba(34,197,94,0.4);">Ativo</span>';
+          const typeChip = isTheatre
+            ? '<span class="event-code-pill" style="color:#79c0ff;">Teatro</span>'
+            : '<span class="event-code-pill">Concerto</span>';
+          const rolesStr = (ev.myRoles || []).map(roleLabel).join(', ');
+          const pinChip = ev.isOrganizer
+            ? `<span class="event-code-pill" style="color:#fde047;">PIN Régies: ${esc(ev.regie_pin)}</span>`
+            : '';
+          const ownerInfo = isMaster && ev.owner_email
+            ? `<span>Org: ${esc(ev.owner_email)}</span>`
+            : '';
 
-        const copyButtons = isMasterActive ? `
-          <button type="button" class="btn btn-sm btn-copy-pin" data-copy-pin="${escapeHtml(ev.pin)}" style="padding: 4px 8px; font-size: 0.72rem; background: var(--bg-surface); border: 1px solid var(--border-subtle);" title="Copiar PIN">Copiar PIN</button>
-          <button type="button" class="btn btn-sm btn-copy-link" data-event-code="${escapeHtml(ev.code)}" data-event-pin="${escapeHtml(ev.pin)}" style="padding: 4px 8px; font-size: 0.72rem; background: var(--bg-surface); border: 1px solid var(--border-subtle); color: var(--text-main);" title="Copiar Link para WhatsApp">Link WhatsApp</button>
-        ` : '';
-
-        const deleteButton = isMasterActive ? `
-          <button type="button" class="btn btn-sm btn-danger" data-portal-delete="${escapeHtml(ev.code)}" data-portal-delete-title="${escapeHtml(ev.title || ev.code)}" style="padding: 6px 10px; font-size: 0.85rem;" title="Eliminar este evento em definitivo">X</button>
-        ` : '';
-
-        return `
-          <div class="event-row" data-portal-code="${escapeHtml(ev.code)}" style="padding: 14px 16px; cursor: pointer;">
-            <div class="event-row-left">
-               <div class="event-row-title" style="font-size: 1.05rem;">
-                <span>${escapeHtml(ev.title || ev.code)}</span>
+          return `
+            <div class="event-row ${isEnded ? 'is-ended' : ''}" data-open-ev="${esc(ev.id)}">
+              <div class="event-row-left">
+                <div class="event-row-title">
+                  <span>${esc(ev.title)}</span>
+                  ${statusChip}
+                  ${typeChip}
+                </div>
+                <div class="event-row-meta">
+                  <span>${stagesCount} ${stagesCount === 1 ? 'palco' : 'palcos'}</span>
+                  <span>•</span>
+                  <span>Papel: ${esc(rolesStr || 'Membro')}</span>
+                  ${pinChip}
+                  ${ownerInfo}
+                </div>
               </div>
-              <div class="event-row-meta" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px;">
-                ${typeBadge}
-                <span>•</span>
-                <span>${stageLabel}</span>
-                ${pinBadge ? `<span>•</span>${pinBadge}` : ''}
-                ${copyButtons}
-              </div>
+              <button type="button" class="btn btn-sm btn-primary" data-open-ev="${esc(ev.id)}">${isEnded ? 'Ver / Reabrir' : 'Abrir'}</button>
             </div>
-            <div style="display: flex; align-items: center; gap: 6px;">
-              ${deleteButton}
-              <button type="button" class="btn btn-sm btn-primary" data-portal-enter="${escapeHtml(ev.code)}" style="font-weight: 700; padding: 8px 16px; background: #6c5ce7; border-color: #6c5ce7;">
-                ${isMasterActive ? 'Abrir Evento' : 'Entrar'}
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function setHubSuite(suite) {
-      currentHubSuite = suite;
-      const isTheatre = suite === 'theatre';
-      if ($hubGridConcert) $hubGridConcert.style.display = isTheatre ? 'none' : 'grid';
-      if ($hubGridTheatre) $hubGridTheatre.style.display = isTheatre ? 'grid' : 'none';
-
-      if ($hubSuiteConcertBtn) {
-        $hubSuiteConcertBtn.style.border = isTheatre ? '1.5px solid var(--border)' : '1.5px solid #6c5ce7';
-        $hubSuiteConcertBtn.style.background = isTheatre ? 'rgba(255, 255, 255, 0.05)' : 'rgba(108, 92, 231, 0.28)';
-        $hubSuiteConcertBtn.style.color = isTheatre ? '#94a3b8' : '#fff';
-      }
-      if ($hubSuiteTheatreBtn) {
-        $hubSuiteTheatreBtn.style.border = isTheatre ? '1.5px solid #fdcb6e' : '1.5px solid var(--border)';
-        $hubSuiteTheatreBtn.style.background = isTheatre ? 'rgba(253, 203, 110, 0.22)' : 'rgba(255, 255, 255, 0.05)';
-        $hubSuiteTheatreBtn.style.color = isTheatre ? '#ffeaa7' : '#94a3b8';
-      }
-    }
-
-    if ($hubSuiteConcertBtn) {
-      $hubSuiteConcertBtn.addEventListener('click', () => setHubSuite('concert'));
-    }
-    if ($hubSuiteTheatreBtn) {
-      $hubSuiteTheatreBtn.addEventListener('click', () => setHubSuite('theatre'));
-    }
-
-    function renderEventHub(unlockedEv) {
-      if ($hubCurrentEventName) {
-        $hubCurrentEventName.textContent = unlockedEv.title || unlockedEv.code;
+          `;
+        }).join('');
       }
 
-      const isTheatreEv = unlockedEv.eventType === 'theatre';
-      const $typeBadge = document.getElementById('hub-event-type-badge');
-      if ($typeBadge) {
-        if (isTheatreEv) {
-          $typeBadge.textContent = 'Modo Teatro';
-          $typeBadge.style.background = 'rgba(56, 139, 253, 0.15)';
-          $typeBadge.style.color = '#79c0ff';
-          $typeBadge.style.border = '1px solid rgba(56, 139, 253, 0.3)';
-        } else {
-          $typeBadge.textContent = 'Modo Concerto';
-          $typeBadge.style.background = 'rgba(46, 160, 67, 0.15)';
-          $typeBadge.style.color = '#3fb950';
-          $typeBadge.style.border = '1px solid rgba(46, 160, 67, 0.3)';
+      function renderHub(ev) {
+        selectedEvent = ev;
+        const stages = Array.isArray(ev.stages) && ev.stages.length > 0
+          ? ev.stages
+          : [{ code: ev.code, name: ev.title || 'Palco Principal' }];
+
+        if (!selectedStageCode || !stages.some(s => String(s.code).toUpperCase() === selectedStageCode)) {
+          selectedStageCode = String(stages[0].code || ev.code).toUpperCase();
         }
-      }
 
-      // Show exclusively the mode defined when the event was created (Concert vs Theatre)
-      setHubSuite(isTheatreEv ? 'theatre' : 'concert');
+        window.ShowFlowCloud.applyEventContext(ev, selectedStageCode);
 
-      const stages = Array.isArray(unlockedEv.stages) && unlockedEv.stages.length > 0
-        ? unlockedEv.stages
-        : [{ code: unlockedEv.code, name: unlockedEv.title || 'Palco Principal', timersCount: 0 }];
+        const isTheatre = ev.event_type === 'theatre';
+        if ($hubEventName) $hubEventName.textContent = ev.title;
+        if ($hubTypeBadge) $hubTypeBadge.textContent = isTheatre ? 'Teatro' : 'Concerto';
+        if ($hubGridConcert) $hubGridConcert.style.display = isTheatre ? 'none' : 'grid';
+        if ($hubGridTheatre) $hubGridTheatre.style.display = isTheatre ? 'grid' : 'none';
 
-      if (!selectedRoom || !stages.some(s => s.code === selectedRoom)) {
-        selectedRoom = stages[0].code;
-      }
-      $room.value = selectedRoom;
-
-      try {
-        localStorage.setItem('stagetimer_device_room', selectedRoom);
-        localStorage.setItem('stagetimer_last_room', selectedRoom);
-      } catch (_) {}
-
-      const activeStage = stages.find(s => s.code === selectedRoom) || stages[0];
-      if ($hubCurrentStageBadge) {
-        const evTitle = (unlockedEv.title || unlockedEv.code || '').trim();
-        const stageName = (activeStage.name || activeStage.code || '').trim();
-        const hasDistinctName = stageName && stageName.toLowerCase() !== evTitle.toLowerCase();
-        if (stages.length > 1 || hasDistinctName) {
-          $hubCurrentStageBadge.textContent = stages.length > 1 ? stageName : `Palco: ${stageName}`;
-          $hubCurrentStageBadge.style.display = 'inline-block';
-        } else {
-          $hubCurrentStageBadge.style.display = 'none';
+        const activeStage = stages.find(s => String(s.code).toUpperCase() === selectedStageCode) || stages[0];
+        if ($hubStageBadge) {
+          if (stages.length > 1 || (activeStage.name && activeStage.name !== ev.title)) {
+            $hubStageBadge.textContent = activeStage.name || activeStage.code;
+            $hubStageBadge.style.display = 'inline-block';
+          } else {
+            $hubStageBadge.style.display = 'none';
+          }
         }
-      }
 
-      if ($hubStagesBox && $hubStagesPills) {
-        if (stages.length > 1) {
-          $hubStagesBox.style.display = 'block';
-          $hubStagesPills.innerHTML = stages.map(st => {
-            const isSel = st.code === selectedRoom;
-            return `
-              <button type="button" class="btn btn-sm ${isSel ? 'btn-primary' : ''}" data-select-stage="${escapeHtml(st.code)}" style="padding: 7px 16px; font-weight: 700; border-radius: 8px; ${isSel ? 'background: #2ea043; border-color: #2ea043; color: #fff;' : 'background: var(--bg-surface); border: 1px solid var(--border-subtle); color: var(--text-muted);'}">
-                ${escapeHtml(st.name || st.code)}
-              </button>
-            `;
-          }).join('');
-        } else {
-          $hubStagesBox.style.display = 'none';
+        if ($hubStagesBox && $hubStagesPills) {
+          if (stages.length > 1) {
+            $hubStagesBox.style.display = 'block';
+            $hubStagesPills.innerHTML = stages.map(st => {
+              const code = String(st.code).toUpperCase();
+              const isSel = code === selectedStageCode;
+              return `<button type="button" class="btn btn-sm ${isSel ? 'btn-primary' : ''}" data-select-stage="${esc(code)}">${esc(st.name || code)}</button>`;
+            }).join('');
+          } else {
+            $hubStagesBox.style.display = 'none';
+          }
         }
-      }
 
-      // Update card links
-      const q = `?room=${encodeURIComponent(selectedRoom)}`;
-      if ($controller) $controller.href = `controller.html${q}`;
-      if ($operator) $operator.href = `operator.html${q}`;
-      if ($viewer) $viewer.href = `viewer.html${q}`;
-      if ($lineup) $lineup.href = `lineup.html${q}`;
-      if ($regies) $regies.href = `regies.html${q}`;
-      if ($dc) $dc.href = `dc.html${q}`;
-      if ($cueStation) $cueStation.href = `cue-station.html${q}`;
-      document.querySelectorAll('.cs-dept-hub-link').forEach(link => {
-        const d = link.dataset.dept || 'Som';
-        link.href = `cue-station.html${q}&dept=${encodeURIComponent(d)}`;
-      });
-      if ($qrImg) {
-        const baseUrl = location.href.split('?')[0].replace(/\/index\.html$/i, '').replace(/\/+$/, '');
-        const targetPage = unlockedEv.eventType === 'theatre' ? 'cue-station.html' : 'viewer.html';
-        const fullUrl = `${baseUrl}/${targetPage}${q}`;
-        $qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(fullUrl)}`;
-      }
+        const roleSet = new Set(ev.myRoles || []);
+        const isOrg = Boolean(ev.isOrganizer || sessionState?.isMaster);
+        const canController = isOrg || roleSet.has('controller');
+        const canOperator = isOrg || canController || roleSet.has('operator');
+        const canDc = isOrg || roleSet.has('dc');
+        const canTech = isOrg || roleSet.has('tech') || canOperator;
 
-      // Render Master Event Switcher Box in Hub
-      renderHubMasterEvents();
-    }
+        if ($hubMasterTop) $hubMasterTop.style.display = isOrg ? 'inline-flex' : 'none';
 
-    function renderHubMasterEvents() {
-      if (!$hubMasterEventsList || !$hubMasterEventsCard) return;
-      const allEvents = hubClient.getEventsList();
-      if (!isMasterActive && allEvents.length <= 1) {
-        $hubMasterEventsCard.style.display = 'none';
-        return;
-      }
-      $hubMasterEventsCard.style.display = 'block';
+        document.querySelectorAll('.mode-card[data-req]').forEach(card => {
+          const req = card.dataset.req;
+          let show = true;
+          if (req === 'organizer') show = isOrg;
+          else if (req === 'controller') show = canController;
+          else if (req === 'operator') show = canOperator;
+          else if (req === 'dc') show = canDc;
+          else if (req === 'tech') show = canTech;
+          card.style.display = show ? 'flex' : 'none';
+        });
 
-      const titleSpan = document.getElementById('hub-events-card-title');
-      if (titleSpan) {
-        if (isMasterActive) {
-          titleSpan.innerHTML = 'Trocar de Evento (Acesso Master Régie)';
-        } else {
-          titleSpan.innerHTML = `Trocar de Evento Ativo (${allEvents.length} Disponíveis)`;
-        }
-      }
-      const portalLinkBtn = document.getElementById('hub-portal-link-btn');
-      if (portalLinkBtn && !portalLinkBtn.dataset.wired) {
-        portalLinkBtn.dataset.wired = '1';
-        portalLinkBtn.addEventListener('click', () => {
-          if ($hubBackBtn) $hubBackBtn.click();
+        const q = `?room=${encodeURIComponent(selectedStageCode)}&org=${encodeURIComponent(ev.namespace || '')}`;
+        const setHref = (id, page, extra = '') => {
+          const el = document.getElementById(id);
+          if (el) el.href = `${page}${q}${extra}`;
+        };
+        setHref('card-controller', 'controller.html');
+        setHref('card-operator', 'operator.html');
+        setHref('card-viewer', 'viewer.html');
+        setHref('card-lineup', 'lineup.html');
+        setHref('card-regies', 'regies.html', '&station=foh');
+        setHref('card-regies-tech', 'regies.html', '&station=tech');
+        setHref('card-master', 'master.html');
+        setHref('card-master-theatre', 'master.html');
+        setHref('card-dc', 'dc.html');
+        if ($hubMasterTop) $hubMasterTop.href = `master.html${q}`;
+        document.querySelectorAll('.cs-dept-hub-link').forEach(a => {
+          a.href = `cue-station.html${q}&dept=${encodeURIComponent(a.dataset.dept || 'Som')}`;
         });
       }
 
-      $hubMasterEventsList.innerHTML = allEvents.map(ev => {
-        const isSelected = ev.code === currentUnlockedEventCode;
-        const isTheatre = ev.eventType === 'theatre';
-        const count = ev.stagesCount || (ev.stages ? ev.stages.length : 1);
-        const stageLabel = count > 1 ? `${count} palcos` : '1 palco';
-        const timerCount = typeof ev.timersCount === 'number' ? `${ev.timersCount} artista(s)` : '0 artistas';
-        const typeBadge = isTheatre
-          ? `<span style="background: rgba(56, 139, 253, 0.15); color: var(--text-primary); font-weight: 700; font-size: 0.7rem; padding: 1px 6px; border-radius: 4px; border: 1px solid rgba(56, 139, 253, 0.3);">Teatro</span>`
-          : `<span style="background: rgba(46, 160, 67, 0.15); color: #3fb950; font-weight: 700; font-size: 0.7rem; padding: 1px 6px; border-radius: 4px; border: 1px solid rgba(46, 160, 67, 0.3);">Concerto</span>`;
+      async function enterAuthenticatedApp() {
+        myEvents = await window.ShowFlowCloud.listMyEvents();
 
-        return `
-          <div class="event-row ${isSelected ? 'active' : ''}" data-hub-switch-event="${escapeHtml(ev.code)}" style="cursor: pointer; padding: 12px 14px; border-radius: var(--radius-sm); background: ${isSelected ? 'rgba(46, 160, 67, 0.15)' : 'var(--bg-surface)'}; border: 1px solid ${isSelected ? '#2ea043' : 'var(--border-subtle)'}; margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; gap: 10px; transition: all 0.2s ease;">
-            <div class="event-row-left">
-              <div class="event-row-title" style="display: flex; align-items: center; gap: 8px;">
-                <span style="font-size: 1rem; font-weight: 700; color: #fff;">${escapeHtml(ev.title || ev.code)}</span>
-                <span class="event-code-pill">${escapeHtml(ev.code)}</span>
-              </div>
-              <div class="event-row-meta" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; font-size: 0.75rem; color: var(--text-muted);">
-                ${typeBadge}
-                <span>•</span>
-                <span>${stageLabel}</span>
-                <span>•</span>
-                <span style="background: var(--bg-surface); color: var(--text-primary); font-weight: 700; font-family: var(--font-mono); padding: 1px 7px; border-radius: 5px; border: 1px solid var(--border-subtle); font-size: 0.72rem;">PIN: ${escapeHtml(ev.pin)}</span>
-                <span>•</span>
-                <span>${timerCount}</span>
-                ${isSelected ? '<strong style="color: #3fb950; margin-left: 4px;">• EVENTO ATIVO</strong>' : ''}
-              </div>
-            </div>
-            <div style="display: flex; align-items: center; gap: 6px;">
-              <button type="button" class="btn btn-sm ${isSelected ? 'btn-primary' : ''}" style="pointer-events: none; padding: 5px 12px; font-size: 0.75rem; ${isSelected ? 'background: #2ea043; border-color: #2ea043; color: #fff; font-weight: 700;' : 'background: var(--bg-surface); border: 1px solid var(--border-subtle); color: var(--text-muted);'}">
-                ${isSelected ? 'Selecionado' : 'Mudar para Este'}
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
+        const pending = (() => {
+          try { return sessionStorage.getItem('stagetimer_pending_pair') || ''; } catch (_) { return ''; }
+        })();
+        const isOrgOrMaster = Boolean(sessionState?.isMaster) || myEvents.some(e => e.isOrganizer);
 
-    function resolveUnlockedEvent() {
-      if (isRevoked) return null;
-      const currentParams = new URLSearchParams(location.search);
-      if (forcedPortalMode || currentParams.get('portal') === '1' || currentParams.get('switch') === '1' || currentParams.get('choose') === '1') {
-        return null;
+        if (pending && pending.length === 6 && isOrgOrMaster) {
+          try { sessionStorage.removeItem('stagetimer_pending_pair'); } catch (_) {}
+          window.location.replace(`master.html?pair=${encodeURIComponent(pending)}`);
+          return;
+        }
+
+        const savedEventId = !forcedPortal ? (sessionStorage.getItem('stagetimer_active_event_id') || '') : '';
+        const matched = savedEventId ? myEvents.find(e => e.id === savedEventId && e.status === 'active') : null;
+        if (matched) {
+          renderHub(matched);
+          showView('hub');
+        } else {
+          renderPortal();
+          showView('portal');
+        }
       }
-      const allEvents = hubClient.getEventsList();
-      if (!allEvents || allEvents.length === 0) return null;
 
-      // 0. Direct link with ?event=...&pin=... (auto-unlock when registry arrives from cloud)
-      const currentParamEvent = (currentParams.get('event') || '').trim().toUpperCase();
-      const currentParamPin = (currentParams.get('pin') || '').trim();
-      if (currentParamEvent && currentParamPin) {
-        const verifyRes = hubClient.verifyEventPin(currentParamEvent, currentParamPin);
-        if (verifyRes.valid) {
-          currentUnlockedEventCode = currentParamEvent;
+      // Auth form submit
+      if ($authForm) {
+        $authForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const email = ($authEmailIn?.value || '').trim();
+          if (!email) return;
+          if ($authSubmitBtn) $authSubmitBtn.disabled = true;
+          setAuthMsg('');
+
           try {
-            sessionStorage.setItem('stagetimer_unlocked_event', currentParamEvent);
-            localStorage.setItem('stagetimer_unlocked_event', currentParamEvent);
-          } catch (_) {}
-          const ev = allEvents.find(e => e.code === currentParamEvent);
-          if (ev) return ev;
-        }
-      }
+            if (authMode === 'password') {
+              const res = await window.ShowFlowCloud.signInWithPassword(email, $authPwdIn?.value || '');
+              if (!res.ok) {
+                setAuthMsg(res.error || 'Falha no login.', 'err');
+                return;
+              }
+            } else if (authMode === 'signup') {
+              const res = await window.ShowFlowCloud.signUp(email, $authPwdIn?.value || '', $authNameIn?.value || '');
+              if (!res.ok) {
+                setAuthMsg(res.error || 'Erro ao criar conta.', 'err');
+                return;
+              }
+              if (res.needsEmailConfirm) {
+                setAuthMsg('Conta criada! Verifique o seu email para confirmar ou use "Código por Email".', 'ok');
+                return;
+              }
+            } else if (authMode === 'otp') {
+              if (!otpSent) {
+                const res = await window.ShowFlowCloud.sendEmailOtp(email);
+                if (!res.ok) {
+                  setAuthMsg(res.error || 'Erro ao enviar código.', 'err');
+                  return;
+                }
+                otpSent = true;
+                if ($authOtpWrap) $authOtpWrap.style.display = '';
+                if ($authOtpIn) $authOtpIn.focus();
+                if ($authSubmitBtn) $authSubmitBtn.textContent = 'Validar Código';
+                setAuthMsg('Código enviado para o seu email!', 'ok');
+                return;
+              }
+              const res = await window.ShowFlowCloud.verifyEmailOtp(email, $authOtpIn?.value || '');
+              if (!res.ok) {
+                setAuthMsg(res.error || 'Código inválido.', 'err');
+                return;
+              }
+            }
 
-      // 1. Direct variable match
-      if (currentUnlockedEventCode) {
-        const ev = allEvents.find(e => e.code === currentUnlockedEventCode);
-        if (ev) return ev;
-      }
-
-      // 2. Saved session or local storage (survives Back navigation)
-      const savedCode = sessionStorage.getItem('stagetimer_unlocked_event') || localStorage.getItem('stagetimer_unlocked_event');
-      if (savedCode) {
-        const ev = allEvents.find(e => e.code === savedCode);
-        if (ev) {
-          currentUnlockedEventCode = ev.code;
-          return ev;
-        }
-      }
-
-      // 3. Room hint from dynamic URL param or device storage (ONLY allowed if Master or already unlocked with PIN)
-      const activeParamRoom = (currentParams.get('room') || '').trim().toUpperCase();
-      const roomHint = activeParamRoom || localStorage.getItem('stagetimer_device_room') || sessionStorage.getItem('stagetimer_active_room') || '';
-      if (roomHint) {
-        const ev = allEvents.find(e => {
-          if (e.code === roomHint) return true;
-          if (Array.isArray(e.stages) && e.stages.some(s => s.code === roomHint)) return true;
-          return false;
+            sessionState = await window.ShowFlowCloud.getSessionState();
+            await enterAuthenticatedApp();
+          } finally {
+            if ($authSubmitBtn) $authSubmitBtn.disabled = false;
+          }
         });
-        if (ev) {
-          if (isMasterActive || (savedCode && savedCode.toUpperCase() === ev.code.toUpperCase())) {
-            currentUnlockedEventCode = ev.code;
-            sessionStorage.setItem('stagetimer_unlocked_event', ev.code);
-            localStorage.setItem('stagetimer_unlocked_event', ev.code);
-            return ev;
-          }
-        }
       }
 
-      return null;
-    }
-
-    function renderView() {
-      const unlockedEv = resolveUnlockedEvent();
-
-      if (!unlockedEv) {
-        currentUnlockedEventCode = '';
-        sessionStorage.removeItem('stagetimer_unlocked_event');
-        $viewPortal.style.display = 'block';
-        $viewHub.style.display = 'none';
-        renderPortalEvents();
-      } else {
-        currentUnlockedEventCode = unlockedEv.code;
-        $viewPortal.style.display = 'none';
-        $viewHub.style.display = 'block';
-        renderEventHub(unlockedEv);
+      // Logout
+      if ($portalBtnLogout) {
+        $portalBtnLogout.addEventListener('click', async () => {
+          await window.ShowFlowCloud.signOut();
+          sessionState = null;
+          myEvents = [];
+          selectedEvent = null;
+          showView('auth');
+        });
       }
-      renderMasterBar();
-    }
 
-    // Portal Events List Click Delegation
-    if ($portalEventsList) {
-      $portalEventsList.addEventListener('click', (e) => {
-        // Copy PIN button
-        const copyPinBtn = e.target.closest('[data-copy-pin]');
-        if (copyPinBtn) {
-          e.stopPropagation();
-          const pin = copyPinBtn.dataset.copyPin;
-          navigator.clipboard.writeText(pin).then(() => {
-            const old = copyPinBtn.textContent;
-            copyPinBtn.textContent = 'Copiado!';
-            setTimeout(() => { copyPinBtn.textContent = old; }, 1500);
-          }).catch(() => {});
-          return;
-        }
-
-        // Copy Link button
-        const copyLinkBtn = e.target.closest('[data-copy-link]');
-        if (copyLinkBtn) {
-          e.stopPropagation();
-          const code = copyLinkBtn.dataset.eventCode;
-          const pin = copyLinkBtn.dataset.eventPin;
-          const baseUrl = location.href.split('?')[0].replace(/\/index\.html$/i, '').replace(/\/+$/, '');
-          const shareUrl = `${baseUrl}/index.html?event=${encodeURIComponent(code)}&pin=${encodeURIComponent(pin)}`;
-          navigator.clipboard.writeText(shareUrl).then(() => {
-            const old = copyLinkBtn.textContent;
-            copyLinkBtn.textContent = 'Link Copiado!';
-            setTimeout(() => { copyLinkBtn.textContent = old; }, 1500);
-          }).catch(() => {});
-          return;
-        }
-
-        // Delete Event button (Master only)
-        const delBtn = e.target.closest('[data-portal-delete]');
-        if (delBtn) {
-          e.stopPropagation();
-          const targetCode = delBtn.dataset.portalDelete;
-          const targetTitle = delBtn.dataset.portalDeleteTitle;
-          if (confirm(`Tem a certeza que deseja eliminar o evento "${targetTitle}" (${targetCode}) em todos os dispositivos?`)) {
-            hubClient.deleteEvent(targetCode);
-            renderView();
+      // Portal event click
+      if ($portalEventsList) {
+        $portalEventsList.addEventListener('click', (e) => {
+          const trigger = e.target.closest('[data-open-ev]');
+          if (!trigger) return;
+          const evId = trigger.dataset.openEv;
+          const ev = myEvents.find(x => x.id === evId);
+          if (!ev) return;
+          if (ev.status === 'ended' && ev.isOrganizer) {
+            window.ShowFlowCloud.applyEventContext(ev);
+            window.location.href = `master.html?room=${encodeURIComponent(ev.stages?.[0]?.code || ev.code)}&org=${encodeURIComponent(ev.namespace || '')}`;
+            return;
           }
-          return;
-        }
+          selectedStageCode = '';
+          try { sessionStorage.setItem('stagetimer_active_event_id', ev.id); } catch (_) {}
+          renderHub(ev);
+          showView('hub');
+        });
+      }
 
-        const row = e.target.closest('[data-portal-code]');
-        if (!row) return;
-        const code = row.dataset.portalCode;
-        if (!code) return;
+      // Hub back button
+      if ($hubBackBtn) {
+        $hubBackBtn.addEventListener('click', () => {
+          selectedEvent = null;
+          selectedStageCode = '';
+          try { sessionStorage.removeItem('stagetimer_active_event_id'); } catch (_) {}
+          renderPortal();
+          showView('portal');
+        });
+      }
 
-        if (isMasterActive) {
-          // Master can enter immediately without PIN
-          forcedPortalMode = false;
-          currentUnlockedEventCode = code;
-          sessionStorage.setItem('stagetimer_unlocked_event', code);
-          localStorage.setItem('stagetimer_unlocked_event', code);
-          try {
-            window.history.replaceState({}, document.title, location.pathname);
-          } catch (_) {}
-          renderView();
-          return;
-        }
+      // Hub stage switch
+      if ($hubStagesPills) {
+        $hubStagesPills.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-select-stage]');
+          if (!btn || !selectedEvent) return;
+          selectedStageCode = btn.dataset.selectStage;
+          renderHub(selectedEvent);
+        });
+      }
 
-        // Normal user: open PIN modal and immediately trigger numeric keypad
-        const allEvents = hubClient.getEventsList();
-        const ev = allEvents.find(item => item.code === code);
-        if (!ev) return;
-        pendingPinEventCode = code;
-        if ($pinModalTitle) $pinModalTitle.textContent = ev.title || ev.code;
-        if ($pinModalInput) $pinModalInput.value = '';
-        if ($pinModalError) $pinModalError.style.display = 'none';
-        if ($pinModal) {
+      // Régies 4-digit PIN Modal
+      if ($openPinBtn && $pinModal) {
+        $openPinBtn.addEventListener('click', () => {
+          if ($pinInput) $pinInput.value = '';
+          if ($pinError) $pinError.textContent = '';
           $pinModal.style.display = 'flex';
-          void $pinModal.offsetWidth;
-        }
-        if ($pinModalInput) {
-          // Synchronous focus inside user click gesture so iOS/Android opens numeric keypad immediately
-          try {
-            $pinModalInput.focus();
-            $pinModalInput.click();
-          } catch (_) {}
-          requestAnimationFrame(() => {
-            try { $pinModalInput.focus(); } catch (_) {}
-          });
-        }
-      });
-    }
-
-    // PIN Modal Actions
-    if ($pinModalCancel) {
-      $pinModalCancel.addEventListener('click', () => {
-        if ($pinModal) $pinModal.style.display = 'none';
-        pendingPinEventCode = '';
-      });
-    }
-
-    function submitPinModal() {
-      if (!pendingPinEventCode) return;
-      const inputVal = ($pinModalInput ? $pinModalInput.value : '').trim();
-      const res = hubClient.verifyEventPin(pendingPinEventCode, inputVal);
-      if (res.valid) {
-        forcedPortalMode = false;
-        currentUnlockedEventCode = pendingPinEventCode;
-        sessionStorage.setItem('stagetimer_unlocked_event', pendingPinEventCode);
-        localStorage.setItem('stagetimer_unlocked_event', pendingPinEventCode);
-        if ($pinModal) $pinModal.style.display = 'none';
-        pendingPinEventCode = '';
-        try {
-          window.history.replaceState({}, document.title, location.pathname);
-        } catch (_) {}
-        renderView();
-      } else {
-        if ($pinModalError) {
-          $pinModalError.style.display = 'block';
-          $pinModalError.textContent = res.error || 'PIN de 4 dígitos incorreto.';
-        }
-        if ($pinModalInput) {
-          $pinModalInput.focus();
-          $pinModalInput.select();
-        }
+          setTimeout(() => { try { $pinInput.focus(); } catch (_) {} }, 50);
+        });
       }
-    }
-
-    if ($pinModalConfirm) {
-      $pinModalConfirm.addEventListener('click', submitPinModal);
-    }
-    if ($pinModalInput) {
-      $pinModalInput.addEventListener('input', () => {
-        const digitsOnly = ($pinModalInput.value || '').replace(/\D/g, '').slice(0, 4);
-        if ($pinModalInput.value !== digitsOnly) {
-          $pinModalInput.value = digitsOnly;
-        }
-        if ($pinModalError) $pinModalError.style.display = 'none';
-        if (digitsOnly.length === 4) {
-          submitPinModal();
-        }
-      });
-      $pinModalInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          submitPinModal();
-        }
-      });
-    }
-
-    // Secret Master Login on Clock Click
-    function openMasterClockAction() {
-      if (isMasterActive) {
-        if ($masterActiveModal) $masterActiveModal.style.display = 'flex';
-      } else {
-        if ($masterModalInput) $masterModalInput.value = '';
-        if ($masterModalError) $masterModalError.style.display = 'none';
-        if ($masterModal) {
-          $masterModal.style.display = 'flex';
-          void $masterModal.offsetWidth;
-        }
-        if ($masterModalInput) {
-          try { $masterModalInput.focus(); } catch (_) {}
-          requestAnimationFrame(() => {
-            try { $masterModalInput.focus(); } catch (_) {}
-          });
-        }
+      if ($pinCancel && $pinModal) {
+        $pinCancel.addEventListener('click', () => { $pinModal.style.display = 'none'; });
       }
-    }
-
-    if ($portalSecretClockBtn) {
-      $portalSecretClockBtn.addEventListener('click', openMasterClockAction);
-    }
-    if ($hubSecretClockBtn) {
-      $hubSecretClockBtn.addEventListener('click', openMasterClockAction);
-    }
-
-    async function submitMasterModal() {
-      const val = ($masterModalInput ? $masterModalInput.value : '').trim();
-      if (!val) return;
-
-      if ($masterModalConfirm) $masterModalConfirm.disabled = true;
-      const authResult = (window.StageTimerAuth && typeof window.StageTimerAuth.verifyPassword === 'function')
-        ? await window.StageTimerAuth.verifyPassword(val, 'master')
-        : { ok: false };
-      if ($masterModalConfirm) $masterModalConfirm.disabled = false;
-
-      if (authResult.ok && authResult.isMaster) {
-        isMasterActive = true;
-        if ($masterModal) $masterModal.style.display = 'none';
-        renderView();
-        if (window._openCreateAfterMaster) {
-          window._openCreateAfterMaster = false;
-          if ($portalBtnCreateEvent) $portalBtnCreateEvent.click();
-        }
-      } else {
-        if ($masterModalError) $masterModalError.style.display = 'block';
-        if ($masterModalInput) {
-          $masterModalInput.focus();
-          $masterModalInput.select();
-        }
-      }
-    }
-
-    if ($masterModalConfirm) {
-      $masterModalConfirm.addEventListener('click', submitMasterModal);
-    }
-    if ($masterModalInput) {
-      $masterModalInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          submitMasterModal();
-        }
-      });
-    }
-    if ($masterModalCancel) {
-      $masterModalCancel.addEventListener('click', () => {
-        if ($masterModal) $masterModal.style.display = 'none';
-      });
-    }
-
-    function performMasterLogout() {
-      isMasterActive = false;
-      if (window.StageTimerAuth && typeof window.StageTimerAuth.logout === 'function') {
-        window.StageTimerAuth.logout();
-      } else {
-        sessionStorage.removeItem('stagetimer_master_active');
-        localStorage.removeItem('stagetimer_master_active');
-        sessionStorage.removeItem('stagetimer_master_auth_v12');
-        localStorage.removeItem('stagetimer_master_auth_v12');
-        sessionStorage.removeItem('stagetimer_auth_unlocked');
-        localStorage.removeItem('stagetimer_auth_unlocked');
-      }
-      currentUnlockedEventCode = '';
-      sessionStorage.removeItem('stagetimer_unlocked_event');
-      localStorage.removeItem('stagetimer_unlocked_event');
-      if ($masterActiveModal) $masterActiveModal.style.display = 'none';
-      renderView();
-    }
-
-    if ($portalBtnMasterLogout) {
-      $portalBtnMasterLogout.addEventListener('click', performMasterLogout);
-    }
-    const $portalBtnCleanGhosts = document.getElementById('portal-btn-clean-ghosts');
-    if ($portalBtnCleanGhosts) {
-      $portalBtnCleanGhosts.addEventListener('click', () => {
-        if (!isMasterActive) return;
-        if (confirm('Purgar todos os eventos e palcos fantasmas e sincronizar a nuvem em todos os dispositivos?')) {
-          hubClient.forceCloudRegistrySync();
-          renderView();
-          $portalBtnCleanGhosts.textContent = 'Nuvem Limpa!';
-          setTimeout(() => { $portalBtnCleanGhosts.textContent = 'Purgar Fantasmas'; }, 2000);
-        }
-      });
-    }
-    if ($portalBtnClearAll) {
-      $portalBtnClearAll.addEventListener('click', () => {
-        if (!isMasterActive) return;
-        const conf = confirm('AVISO: Deseja eliminar TODOS os eventos e repor o sistema do zero em todos os dispositivos?');
-        if (conf) {
-          hubClient.clearAllEvents();
-          currentUnlockedEventCode = '';
-          selectedRoom = '';
-          sessionStorage.removeItem('stagetimer_unlocked_event');
-          sessionStorage.removeItem('stagetimer_active_room');
-          localStorage.removeItem('stagetimer_device_room');
-          localStorage.removeItem('stagetimer_last_room');
-          renderView();
-          alert('Todos os eventos foram eliminados com sucesso!');
-        }
-      });
-    }
-    if ($masterActiveLogoutBtn) {
-      $masterActiveLogoutBtn.addEventListener('click', performMasterLogout);
-    }
-    if ($masterActiveCloseBtn) {
-      $masterActiveCloseBtn.addEventListener('click', () => {
-        if ($masterActiveModal) $masterActiveModal.style.display = 'none';
-      });
-    }
-    if ($masterActiveCreateBtn) {
-      $masterActiveCreateBtn.addEventListener('click', () => {
-        if ($masterActiveModal) $masterActiveModal.style.display = 'none';
-        if ($portalBtnCreateEvent) $portalBtnCreateEvent.click();
-      });
-    }
-
-    // Create Event Modal (Master Only)
-    function setCreateType(type) {
-      selectedCreateType = type;
-      const isTheatre = type === 'theatre';
-      if ($createTypeConcertBtn) {
-        $createTypeConcertBtn.style.border = isTheatre ? '1.5px solid var(--border)' : '1.5px solid #6c5ce7';
-        $createTypeConcertBtn.style.background = isTheatre ? 'rgba(255, 255, 255, 0.05)' : 'rgba(108, 92, 231, 0.28)';
-        $createTypeConcertBtn.style.color = isTheatre ? '#94a3b8' : '#fff';
-      }
-      if ($createTypeTheatreBtn) {
-        $createTypeTheatreBtn.style.border = isTheatre ? '1.5px solid #fdcb6e' : '1.5px solid var(--border)';
-        $createTypeTheatreBtn.style.background = isTheatre ? 'rgba(253, 203, 110, 0.22)' : 'rgba(255, 255, 255, 0.05)';
-        $createTypeTheatreBtn.style.color = isTheatre ? '#ffeaa7' : '#94a3b8';
-      }
-      if ($createTitle) {
-        $createTitle.placeholder = isTheatre
-          ? 'ex: Peça Hamlet, Auto da Barca, Gala Cénica...'
-          : 'ex: Festival de Verão 2026, Concerto Rock, Sunset...';
-      }
-    }
-
-    if ($createTypeConcertBtn) {
-      $createTypeConcertBtn.addEventListener('click', () => setCreateType('concert'));
-    }
-    if ($createTypeTheatreBtn) {
-      $createTypeTheatreBtn.addEventListener('click', () => setCreateType('theatre'));
-    }
-
-    if ($portalBtnCreateEvent) {
-      $portalBtnCreateEvent.addEventListener('click', () => {
-        if (!isMasterActive) return;
-        setCreateType('concert');
-        if ($createTitle) $createTitle.value = '';
-        if ($createStageName) $createStageName.value = '';
-        if ($createStagesCount) $createStagesCount.value = '1';
-        if ($createGeneratedPin) $createGeneratedPin.textContent = hubClient.generateUniquePin();
-        if ($createModal) $createModal.style.display = 'flex';
-        setTimeout(() => { if ($createTitle) $createTitle.focus(); }, 100);
-      });
-    }
-
-    if ($portalBtnQuickCreate) {
-      $portalBtnQuickCreate.addEventListener('click', () => {
-        if (isMasterActive) {
-          if ($portalBtnCreateEvent) $portalBtnCreateEvent.click();
-        } else {
-          window._openCreateAfterMaster = true;
-          openMasterClockAction();
-        }
-      });
-    }
-
-    if ($createStagesMinus && $createStagesCount) {
-      $createStagesMinus.addEventListener('click', () => {
-        const val = parseInt($createStagesCount.value, 10) || 1;
-        $createStagesCount.value = Math.max(1, val - 1);
-      });
-    }
-
-    if ($createStagesPlus && $createStagesCount) {
-      $createStagesPlus.addEventListener('click', () => {
-        const val = parseInt($createStagesCount.value, 10) || 1;
-        $createStagesCount.value = Math.min(20, val + 1);
-      });
-    }
-
-    if ($createRegenPin && $createGeneratedPin) {
-      $createRegenPin.addEventListener('click', () => {
-        $createGeneratedPin.textContent = hubClient.generateUniquePin();
-      });
-    }
-
-    if ($createCancel) {
-      $createCancel.addEventListener('click', () => {
-        if ($createModal) $createModal.style.display = 'none';
-      });
-    }
-
-    if ($createConfirm) {
-      $createConfirm.addEventListener('click', () => {
-        const title = ($createTitle ? $createTitle.value : '').trim();
-        if (!title) {
-          alert('Por favor introduza o nome do evento.');
-          if ($createTitle) $createTitle.focus();
+      async function submitRegiePin() {
+        const pin = ($pinInput?.value || '').replace(/\D/g, '').slice(0, 4);
+        if (pin.length !== 4) {
+          if ($pinError) $pinError.textContent = 'Introduza os 4 dígitos.';
           return;
         }
-        const stagesCount = parseInt($createStagesCount ? $createStagesCount.value : '1', 10) || 1;
-        const stageName = ($createStageName ? $createStageName.value : '').trim();
-        try {
-          const newEvent = hubClient.createEventWithStages({
+        if ($pinConfirm) $pinConfirm.disabled = true;
+        const res = await window.ShowFlowCloud.verifyRegiePin(pin);
+        if ($pinConfirm) $pinConfirm.disabled = false;
+        if (res && res.valid) {
+          window.location.href = `regies.html?room=${encodeURIComponent(res.firstStage || res.code)}&org=${encodeURIComponent(res.namespace || '')}&station=foh`;
+        } else {
+          if ($pinError) $pinError.textContent = res?.error || 'Código inválido.';
+        }
+      }
+      if ($pinConfirm) $pinConfirm.addEventListener('click', submitRegiePin);
+      if ($pinInput) {
+        $pinInput.addEventListener('input', () => {
+          $pinInput.value = $pinInput.value.replace(/\D/g, '').slice(0, 4);
+          if ($pinError) $pinError.textContent = '';
+          if ($pinInput.value.length === 4) submitRegiePin();
+        });
+      }
+
+      // Create Event Modal
+      function setCreateType(type) {
+        createType = type;
+        if ($createConcertBtn) $createConcertBtn.classList.toggle('btn-primary', type === 'concert');
+        if ($createTheatreBtn) $createTheatreBtn.classList.toggle('btn-primary', type === 'theatre');
+      }
+      if ($createConcertBtn) $createConcertBtn.addEventListener('click', () => setCreateType('concert'));
+      if ($createTheatreBtn) $createTheatreBtn.addEventListener('click', () => setCreateType('theatre'));
+
+      if ($portalBtnCreate && $createModal) {
+        $portalBtnCreate.addEventListener('click', () => {
+          setCreateType('concert');
+          if ($createTitle) $createTitle.value = '';
+          if ($createStageName) $createStageName.value = '';
+          if ($createStagesCount) $createStagesCount.value = '1';
+          if ($createOwnerEmail) $createOwnerEmail.value = '';
+          if ($createOwnerWrap) $createOwnerWrap.style.display = sessionState?.isMaster ? '' : 'none';
+          if ($createGenPin) $createGenPin.textContent = window.ShowFlowCloud.generateUniquePin(myEvents.map(e => e.regie_pin));
+          if ($createError) $createError.textContent = '';
+          $createModal.style.display = 'flex';
+          setTimeout(() => { try { $createTitle.focus(); } catch (_) {} }, 50);
+        });
+      }
+      if ($createStagesMinus && $createStagesCount) {
+        $createStagesMinus.addEventListener('click', () => {
+          $createStagesCount.value = Math.max(1, (parseInt($createStagesCount.value, 10) || 1) - 1);
+        });
+      }
+      if ($createStagesPlus && $createStagesCount) {
+        $createStagesPlus.addEventListener('click', () => {
+          $createStagesCount.value = Math.min(20, (parseInt($createStagesCount.value, 10) || 1) + 1);
+        });
+      }
+      if ($createRegenPin && $createGenPin) {
+        $createRegenPin.addEventListener('click', () => {
+          $createGenPin.textContent = window.ShowFlowCloud.generateUniquePin(myEvents.map(e => e.regie_pin));
+        });
+      }
+      if ($createCancel && $createModal) {
+        $createCancel.addEventListener('click', () => { $createModal.style.display = 'none'; });
+      }
+      if ($createConfirm) {
+        $createConfirm.addEventListener('click', async () => {
+          const title = ($createTitle?.value || '').trim();
+          if (!title) {
+            if ($createError) $createError.textContent = 'Introduza o nome do evento.';
+            return;
+          }
+          $createConfirm.disabled = true;
+          if ($createError) $createError.textContent = '';
+          const res = await window.ShowFlowCloud.createEvent({
             title,
-            stagesCount,
-            eventType: selectedCreateType,
-            stageName
+            eventType: createType,
+            stagesCount: parseInt($createStagesCount?.value || '1', 10) || 1,
+            stageName: ($createStageName?.value || '').trim(),
+            ownerEmail: sessionState?.isMaster ? ($createOwnerEmail?.value || '').trim() : '',
+            regiePin: ($createGenPin?.textContent || '').trim()
           });
-          forcedPortalMode = false;
+          $createConfirm.disabled = false;
+          if (!res.ok) {
+            if ($createError) $createError.textContent = res.error || 'Erro ao criar evento.';
+            return;
+          }
           if ($createModal) $createModal.style.display = 'none';
-          currentUnlockedEventCode = newEvent.code;
-          sessionStorage.setItem('stagetimer_unlocked_event', newEvent.code);
-          localStorage.setItem('stagetimer_unlocked_event', newEvent.code);
-          const targetStages = Array.isArray(newEvent.stages) && newEvent.stages.length > 0 ? newEvent.stages : [{ code: newEvent.code }];
-          selectedRoom = targetStages[0].code;
-          try {
-            localStorage.setItem('stagetimer_device_room', selectedRoom);
-            localStorage.setItem('stagetimer_last_room', selectedRoom);
-            sessionStorage.setItem('stagetimer_active_room', selectedRoom);
-            window.history.replaceState({}, document.title, location.pathname);
-          } catch (_) {}
-          renderView();
-        } catch (err) {
-          alert(err.message || 'Erro ao criar evento.');
-        }
-      });
-    }
+          myEvents = await window.ShowFlowCloud.listMyEvents();
+          const created = myEvents.find(e => e.id === res.event.id) || res.event;
+          selectedStageCode = '';
+          try { sessionStorage.setItem('stagetimer_active_event_id', created.id); } catch (_) {}
+          renderHub(created);
+          showView('hub');
+        });
+      }
 
-    // Hub: Back to Portal button
-    if ($hubBackBtn) {
-      $hubBackBtn.addEventListener('click', () => {
-        forcedPortalMode = true;
-        currentUnlockedEventCode = '';
-        sessionStorage.removeItem('stagetimer_unlocked_event');
-        localStorage.removeItem('stagetimer_unlocked_event');
-        sessionStorage.removeItem('stagetimer_active_room');
-        localStorage.removeItem('stagetimer_device_room');
-        localStorage.removeItem('stagetimer_last_room');
-        try {
-          window.history.replaceState({}, document.title, location.pathname + '?portal=1');
-        } catch (_) {}
-        renderView();
-      });
-    }
-
-    // Hub: Master event switcher click delegation
-    if ($hubMasterEventsList) {
-      $hubMasterEventsList.addEventListener('click', (e) => {
-        const row = e.target.closest('[data-hub-switch-event]');
-        if (row) {
-          const targetCode = (row.dataset.hubSwitchEvent || '').trim().toUpperCase();
-          if (targetCode && targetCode !== currentUnlockedEventCode) {
-            const allEvents = hubClient.getEventsList();
-            const targetEv = allEvents.find(ev => ev.code === targetCode);
-            if (targetEv) {
-              forcedPortalMode = false;
-              currentUnlockedEventCode = targetCode;
-              sessionStorage.setItem('stagetimer_unlocked_event', targetCode);
-              localStorage.setItem('stagetimer_unlocked_event', targetCode);
-              const targetStages = Array.isArray(targetEv.stages) && targetEv.stages.length > 0 ? targetEv.stages : [{ code: targetEv.code }];
-              selectedRoom = targetStages[0].code;
-              $room.value = selectedRoom;
-              try {
-                localStorage.setItem('stagetimer_device_room', selectedRoom);
-                localStorage.setItem('stagetimer_last_room', selectedRoom);
-                sessionStorage.setItem('stagetimer_active_room', selectedRoom);
-                window.history.replaceState({}, document.title, location.pathname);
-              } catch (_) {}
-              renderEventHub(targetEv);
-            }
+      // Boot
+      async function boot() {
+        // If this device is a paired TV and didn't explicitly ask for login, jump straight to its screen
+        if (window.ShowFlowCloud && window.ShowFlowCloud.isTvPaired() && !forcedPortal && !paramPair) {
+          const chk = await window.ShowFlowCloud.checkTvPairing();
+          if (chk && chk.status === 'paired') {
+            window.location.replace(window.ShowFlowCloud.applyTvPairingLocally(chk));
+            return;
+          }
+          if (chk && chk.status === 'revoked') {
+            window.ShowFlowCloud.clearTvPairingLocally();
           }
         }
-      });
-    }
 
-    // Hub: Stage selection pills click
-    if ($hubStagesPills) {
-      $hubStagesPills.addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-select-stage]');
-        if (btn) {
-          const stageCode = (btn.dataset.selectStage || '').trim().toUpperCase();
-          if (stageCode) {
-            selectedRoom = stageCode;
-            try {
-              localStorage.setItem('stagetimer_device_room', stageCode);
-              localStorage.setItem('stagetimer_last_room', stageCode);
-              sessionStorage.setItem('stagetimer_active_room', stageCode);
-            } catch (_) {}
-            const allEvents = hubClient.getEventsList();
-            const unlockedEv = allEvents.find(item => item.code === currentUnlockedEventCode);
-            if (unlockedEv) {
-              renderEventHub(unlockedEv);
-            }
+        if (window.ShowFlowCloud) {
+          sessionState = await window.ShowFlowCloud.getSessionState();
+          if (sessionState.authenticated) {
+            await enterAuthenticatedApp();
+            return;
           }
         }
-      });
-    }
+        showView('auth');
+      }
 
-    // Mode Cards navigation (clean redirect with selectedRoom)
-    document.querySelectorAll('.mode-card').forEach(card => {
-      card.addEventListener('click', (e) => {
-        const rawHref = card.getAttribute('href') || '';
-        e.preventDefault();
-        const code = (selectedRoom || $room.value || sessionStorage.getItem('stagetimer_active_room') || localStorage.getItem('stagetimer_device_room') || 'PALCO1').toUpperCase();
-        try {
-          localStorage.setItem('stagetimer_device_room', code);
-          localStorage.setItem('stagetimer_last_room', code);
-          sessionStorage.setItem('stagetimer_active_room', code);
-        } catch (_) {}
-        const page = rawHref.split('?')[0];
-        window.location.href = `${page}?room=${encodeURIComponent(code)}`;
-      });
-    });
-
-    hubClient.on('events-list-update', () => {
-      renderView();
-    });
-    hubClient.on('connected', () => {
-      renderView();
-    });
-    hubClient.on('p2p-ready', () => {
-      renderView();
-    });
-
-    renderView();
+      boot();
+    })();
   </script>
-<script src="js/view-mode.js?v=2.32"></script>
+  <script src="js/view-mode.js?v=2.33"></script>
 </body>
 </html>

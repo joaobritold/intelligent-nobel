@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#09090b">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <meta name="robots" content="noindex, nofollow">
+  <title>ShowFlow — Configurar TV / Ecrã Dedicado</title>
+  <link rel="stylesheet" href="css/common.css?v=2.33">
+  <link rel="stylesheet" href="css/pair.css?v=2.33">
+</head>
+<body class="pair-body">
+  <main class="pair-shell">
+    <header class="pair-header">
+      <div class="pair-brand">
+        <img src="icon.svg?v=2.33" alt="ShowFlow">
+        <h1 class="pair-title">Configurar TV / Ecrã</h1>
+      </div>
+      <p class="pair-sub">
+        Aponte a câmara do telemóvel para o QR Code ou introduza o código de 6 dígitos no Painel Master / Organizador para vincular este ecrã ao evento.
+      </p>
+    </header>
+
+    <div id="pair-unpaired-banner" class="pair-banner" style="display: none;">
+      O evento anterior terminou ou este ecrã foi desvinculado pela Régie. Pronto para novo emparelhamento.
+    </div>
+
+    <div class="pair-qr-box">
+      <img id="pair-qr-img" class="pair-qr-img" alt="QR Code de emparelhamento" style="display: none;">
+      <div id="pair-qr-fallback" class="pair-qr-fallback">A gerar QR Code...</div>
+    </div>
+
+    <div class="pair-code-block">
+      <div class="pair-code-label">Código de Emparelhamento (6 dígitos)</div>
+      <div id="pair-code-value" class="pair-code-value">--- ---</div>
+    </div>
+
+    <div id="pair-status" class="pair-status">
+      <span class="pair-dot"></span>
+      <span id="pair-status-text">A aguardar configuração pelo Master ou Organizador...</span>
+    </div>
+
+    <div class="pair-actions">
+      <button id="pair-regen-btn" type="button" class="btn btn-sm">Gerar Novo Código</button>
+      <a href="index.html" class="btn btn-sm">← Voltar ao Login</a>
+    </div>
+
+    <footer class="pair-footer">
+      <span>ShowFlow App • TV Pairing</span>
+      <span class="badge" style="background: rgba(31, 111, 235, 0.15); color: #79c0ff; border: 1px solid rgba(56, 139, 253, 0.4); padding: 2px 7px; border-radius: 4px; font-weight: 700;">v2.33</span>
+      <span id="pair-device-id" style="opacity: 0.7;"></span>
+    </footer>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+  <script src="js/supabase-client.js?v=2.33"></script>
+  <script src="js/pair.js?v=2.33"></script>
+</body>
+</html>

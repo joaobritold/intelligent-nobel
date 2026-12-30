@@ -1,4 +1,4 @@
-const CACHE_NAME = 'stagetimer-pfp-v2.32';
+const CACHE_NAME = 'stagetimer-pfp-v2.33';
 const ASSETS = [
   './',
   './index.html',
@@ -11,6 +11,7 @@ const ASSETS = [
   './dc.html',
   './cue-station.html',
   './master.html',
+  './pair.html',
   './tests.html',
   './manifest.json',
   './icon.svg',
@@ -31,6 +32,7 @@ const ASSETS = [
   './css/dc-score.css',
   './css/cue-station.css',
   './css/master.css',
+  './css/pair.css',
   './js/st-icons.js',
   './js/mqtt.min.js',
   './js/local-sync.js',
@@ -45,6 +47,10 @@ const ASSETS = [
   './js/dc-score.js',
   './js/cue-station.js',
   './js/master.js',
+  './js/supabase-client.js',
+  './js/tv-guard.js',
+  './js/pair.js',
+  './js/master-cloud.js',
   './js/auth.js',
   './js/schedule-importer.js',
   './js/theatre-importer.js',

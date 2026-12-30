@@ -101,6 +101,10 @@ class UniversalSyncClient {
         const preserveAuthMaster = localStorage.getItem('stagetimer_master_active');
         const preserveAuthV12 = localStorage.getItem('stagetimer_master_auth_v12');
         const preserveAuthUnlocked = localStorage.getItem('stagetimer_auth_unlocked');
+        const preserveTvToken = localStorage.getItem('stagetimer_tv_token');
+        const preserveTvPaired = localStorage.getItem('stagetimer_tv_paired');
+        const preserveSbAuth = localStorage.getItem('showflow_sb_auth_token');
+        const preserveProfileCache = localStorage.getItem('stagetimer_sf_profile_cache');
         const devUuid = localStorage.getItem('stagetimer_device_uuid');
 
         const keysToRemove = [];
@@ -131,6 +135,10 @@ class UniversalSyncClient {
         try { sessionStorage.removeItem('stagetimer_unlocked_event'); } catch (_) {}
 
         if (devUuid) localStorage.setItem('stagetimer_device_uuid', devUuid);
+        if (preserveTvToken) localStorage.setItem('stagetimer_tv_token', preserveTvToken);
+        if (preserveTvPaired) localStorage.setItem('stagetimer_tv_paired', preserveTvPaired);
+        if (preserveSbAuth) localStorage.setItem('showflow_sb_auth_token', preserveSbAuth);
+        if (preserveProfileCache) localStorage.setItem('stagetimer_sf_profile_cache', preserveProfileCache);
         if (preserveAuthMaster) localStorage.setItem('stagetimer_master_active', preserveAuthMaster);
         if (preserveAuthV12) localStorage.setItem('stagetimer_master_auth_v12', preserveAuthV12);
         if (preserveAuthUnlocked) localStorage.setItem('stagetimer_auth_unlocked', preserveAuthUnlocked);
@@ -274,6 +282,9 @@ class UniversalSyncClient {
   }
 
   _getDeviceLabel() {
+    const tvName = (typeof localStorage !== 'undefined' && localStorage.getItem('stagetimer_tv_paired') === '1')
+      ? (localStorage.getItem('stagetimer_tv_device_name') || '').trim()
+      : '';
     const os = this._getDeviceOS();
     const viewKey = this._getCurrentViewKey();
     let roleLabel = 'Ecrã';
@@ -297,7 +308,7 @@ class UniversalSyncClient {
     else if (viewKey === 'viewer') roleLabel = 'Ecrã de Palco';
     else if (viewKey === 'index') roleLabel = 'Início';
 
-    return `${roleLabel} (${os})`;
+    return tvName ? `${tvName} • ${roleLabel}` : `${roleLabel} (${os})`;
   }
 
   get state() {
@@ -820,7 +831,24 @@ class UniversalSyncClient {
       return;
     }
 
-    if (msg.action === 'delete_device') {
+    if (msg.action === 'delete_device' || msg.action === 'unpair_device') {
+      const wasPairedTv = (() => {
+        try { return localStorage.getItem('stagetimer_tv_paired') === '1'; } catch (_) { return false; }
+      })();
+      if (wasPairedTv) {
+        try {
+          if (window.ShowFlowCloud && typeof window.ShowFlowCloud.clearTvPairingLocally === 'function') {
+            window.ShowFlowCloud.clearTvPairingLocally();
+          } else {
+            ['stagetimer_tv_paired', 'stagetimer_tv_device_name', 'stagetimer_tv_pairing_code', 'stagetimer_tv_event_id', 'stagetimer_tv_view_mode', 'stagetimer_tv_stage_code', 'stagetimer_tv_station_extra', 'stagetimer_org_namespace', 'stagetimer_org_name', 'stagetimer_unlocked_event', 'stagetimer_device_room', 'stagetimer_last_room', 'stagetimer_v63_registry'].forEach(k => {
+              localStorage.removeItem(k);
+              sessionStorage.removeItem(k);
+            });
+          }
+        } catch (_) {}
+        window.location.replace(`pair.html?unpaired=1&_ts=${Date.now()}`);
+        return;
+      }
       try {
         // Revoke all credentials completely: forced logout, clear tokens, events, rooms
         try {
@@ -878,6 +906,9 @@ class UniversalSyncClient {
         } catch (e) {}
 
         uTarget.searchParams.set('room', effectiveRoom);
+        if (this.orgNamespace && !uTarget.searchParams.get('org')) {
+          uTarget.searchParams.set('org', this.orgNamespace);
+        }
         uTarget.searchParams.set('_ts', Date.now());
         targetUrl = uTarget.toString();
 
@@ -993,12 +1024,20 @@ class UniversalSyncClient {
         const preserveAuthMaster = localStorage.getItem('stagetimer_master_active');
         const preserveAuthV12 = localStorage.getItem('stagetimer_master_auth_v12');
         const preserveAuthUnlocked = localStorage.getItem('stagetimer_auth_unlocked');
+        const preserveTvToken = localStorage.getItem('stagetimer_tv_token');
+        const preserveTvPaired = localStorage.getItem('stagetimer_tv_paired');
+        const preserveSbAuth = localStorage.getItem('showflow_sb_auth_token');
+        const preserveProfileCache = localStorage.getItem('stagetimer_sf_profile_cache');
         const devUuid = localStorage.getItem('stagetimer_device_uuid');
 
         localStorage.clear();
         sessionStorage.clear();
 
         if (devUuid) localStorage.setItem('stagetimer_device_uuid', devUuid);
+        if (preserveTvToken) localStorage.setItem('stagetimer_tv_token', preserveTvToken);
+        if (preserveTvPaired) localStorage.setItem('stagetimer_tv_paired', preserveTvPaired);
+        if (preserveSbAuth) localStorage.setItem('showflow_sb_auth_token', preserveSbAuth);
+        if (preserveProfileCache) localStorage.setItem('stagetimer_sf_profile_cache', preserveProfileCache);
         if (preserveAuthMaster) localStorage.setItem('stagetimer_master_active', preserveAuthMaster);
         if (preserveAuthV12) localStorage.setItem('stagetimer_master_auth_v12', preserveAuthV12);
         if (preserveAuthUnlocked) localStorage.setItem('stagetimer_auth_unlocked', preserveAuthUnlocked);
@@ -2122,6 +2161,9 @@ class UniversalSyncClient {
     const devPayload = {
       clientId: this.clientId,
       deviceUuid: this.deviceUuid,
+      deviceName: (typeof localStorage !== 'undefined' && localStorage.getItem('stagetimer_tv_device_name')) || '',
+      userEmail: (typeof localStorage !== 'undefined' && localStorage.getItem('stagetimer_user_email')) || '',
+      isPairedTv: (typeof localStorage !== 'undefined' && localStorage.getItem('stagetimer_tv_paired') === '1'),
       label: this._getDeviceLabel(),
       os: this._getDeviceOS(),
       viewKey,

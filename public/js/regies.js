@@ -89,6 +89,16 @@ if (urlTechName) {
 } else {
   try {
     currentTechName = (localStorage.getItem('stagetimer_regie_tech_name') || '').trim();
+    if (!currentTechName) {
+      const uName = (localStorage.getItem('stagetimer_user_name') || '').trim();
+      const uEmail = (localStorage.getItem('stagetimer_user_email') || '').trim();
+      if (uName) {
+        currentTechName = uName.slice(0, 32);
+      } else if (uEmail) {
+        currentTechName = uEmail.split('@')[0].slice(0, 32);
+      }
+      if (currentTechName) localStorage.setItem('stagetimer_regie_tech_name', currentTechName);
+    }
   } catch (_) {}
 }
 
@@ -323,6 +333,19 @@ function playIntercomChime() {
 
 function setStation(station, isInitial = false) {
   if (station === 'tech' || station === 'tecnico') {
+    const hasEmailLogin = (() => {
+      try {
+        return Boolean((localStorage.getItem('stagetimer_user_email') || '').trim());
+      } catch (_) {
+        return false;
+      }
+    })();
+    if (!hasEmailLogin && !isInitial) {
+      if (confirm('O Modo Técnico requer identificação por email para registar o técnico automaticamente.\n\nDeseja ir ao ecrã de login por email agora?')) {
+        window.location.href = 'index.html';
+      }
+      return;
+    }
     currentStation = 'tech';
   } else if (station === 'stage' || station === 'palco') {
     currentStation = 'stage';
