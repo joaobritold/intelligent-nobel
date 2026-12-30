@@ -18,7 +18,7 @@
   <meta property="og:title" content="ShowFlow App — Controlo de Palco e Régies">
   <meta property="og:site_name" content="ShowFlow App">
   <meta property="og:type" content="website">
-  <link rel="stylesheet" href="css/common.css?v=2.33">
+  <link rel="stylesheet" href="css/common.css?v=2.34">
   <title>ShowFlow App — Login & Portal de Eventos</title>
   <style>
     body {
@@ -136,6 +136,53 @@
 
     .auth-msg.err { color: #f87171; }
     .auth-msg.ok { color: #4ade80; }
+
+    .btn-google {
+      width: 100%;
+      height: 42px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border-radius: var(--radius);
+      border: 1px solid #d4d4d8;
+      background: #ffffff;
+      color: #111114;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-google:hover {
+      background: #f4f4f5;
+    }
+
+    .btn-google:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-secondary);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin: 2px 0;
+    }
+
+    .auth-divider::before,
+    .auth-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
 
     .alt-access-grid {
       display: grid;
@@ -424,7 +471,7 @@
     <!-- ═══════════════════════════════════════════════════════════════ -->
     <div id="view-auth" class="auth-shell" style="display: none;">
       <div class="hub-header">
-        <img src="icon.svg?v=2.33" alt="ShowFlow Logo" width="56" height="56" style="border-radius: 8px; border: 1px solid var(--border-light); margin-bottom: 10px;">
+        <img src="icon.svg?v=2.34" alt="ShowFlow Logo" width="56" height="56" style="border-radius: 8px; border: 1px solid var(--border-light); margin-bottom: 10px;">
         <h1 class="hub-title">ShowFlow</h1>
         <p class="hub-sub">Entre com o seu email para aceder aos seus projetos e eventos</p>
       </div>
@@ -434,6 +481,18 @@
       </div>
 
       <div class="auth-card">
+        <button id="auth-google-btn" type="button" class="btn-google">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.49 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.44c-.28 1.48-1.12 2.74-2.38 3.58v2.98h3.85c2.25-2.07 3.58-5.13 3.58-8.77z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.85-2.98c-1.07.72-2.44 1.14-4.08 1.14-3.14 0-5.8-2.12-6.75-4.97H1.28v3.08C3.25 21.3 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.25 14.28A7.21 7.21 0 0 1 4.87 12c0-.79.14-1.56.38-2.28V6.64H1.28A11.98 11.98 0 0 0 0 12c0 1.94.46 3.77 1.28 5.36l3.97-3.08z"/>
+            <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.94 1.19 15.23 0 12 0 7.31 0 3.25 2.7 1.28 6.64l3.97 3.08c.95-2.85 3.61-4.97 6.75-4.97z"/>
+          </svg>
+          <span>Continuar com Google</span>
+        </button>
+
+        <div class="auth-divider"><span>ou entrar com email</span></div>
+
         <div class="auth-tabs">
           <button type="button" class="auth-tab active" data-auth-tab="password">Email + Senha</button>
           <button type="button" class="auth-tab" data-auth-tab="otp">Código por Email</button>
@@ -482,7 +541,7 @@
       </div>
 
       <footer class="sf-footer">
-        ShowFlow App • <span style="background: var(--bg-secondary); color: var(--text-secondary); padding: 2px 7px; border-radius: var(--radius-sm); border: 1px solid var(--border); font-weight: 600;">v2.33</span>
+        ShowFlow App • <span style="background: var(--bg-secondary); color: var(--text-secondary); padding: 2px 7px; border-radius: var(--radius-sm); border: 1px solid var(--border); font-weight: 600;">v2.34</span>
       </footer>
     </div>
 
@@ -491,7 +550,7 @@
     <!-- ═══════════════════════════════════════════════════════════════ -->
     <div id="view-portal" style="display: none;">
       <div class="hub-header">
-        <img src="icon.svg?v=2.33" alt="ShowFlow Logo" width="48" height="48" style="border-radius: 8px; border: 1px solid var(--border-light); margin-bottom: 8px;">
+        <img src="icon.svg?v=2.34" alt="ShowFlow Logo" width="48" height="48" style="border-radius: 8px; border: 1px solid var(--border-light); margin-bottom: 8px;">
         <h1 class="hub-title">ShowFlow Portal</h1>
         <p class="hub-sub">Os seus projetos e eventos</p>
       </div>
@@ -517,7 +576,7 @@
       </div>
 
       <footer class="sf-footer">
-        ShowFlow App • <span style="background: var(--bg-secondary); color: var(--text-secondary); padding: 2px 7px; border-radius: var(--radius-sm); border: 1px solid var(--border); font-weight: 600;">v2.33</span>
+        ShowFlow App • <span style="background: var(--bg-secondary); color: var(--text-secondary); padding: 2px 7px; border-radius: var(--radius-sm); border: 1px solid var(--border); font-weight: 600;">v2.34</span>
       </footer>
     </div>
 
@@ -610,7 +669,7 @@
       </div>
 
       <footer class="sf-footer">
-        ShowFlow App • <span style="background: var(--bg-secondary); color: var(--text-secondary); padding: 2px 7px; border-radius: var(--radius-sm); border: 1px solid var(--border); font-weight: 600;">v2.33</span>
+        ShowFlow App • <span style="background: var(--bg-secondary); color: var(--text-secondary); padding: 2px 7px; border-radius: var(--radius-sm); border: 1px solid var(--border); font-weight: 600;">v2.34</span>
       </footer>
     </div>
   </div>
@@ -684,10 +743,10 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-  <script src="js/supabase-client.js?v=2.33"></script>
-  <script src="js/auth.js?v=2.33"></script>
-  <script src="js/st-icons.js?v=2.33"></script>
-  <script src="js/pwa.js?v=2.33"></script>
+  <script src="js/supabase-client.js?v=2.34"></script>
+  <script src="js/auth.js?v=2.34"></script>
+  <script src="js/st-icons.js?v=2.34"></script>
+  <script src="js/pwa.js?v=2.34"></script>
   <script>
     (function () {
       const params = new URLSearchParams(location.search);
@@ -703,6 +762,7 @@
       const $viewHub = document.getElementById('view-hub');
 
       const $authForm = document.getElementById('auth-form');
+      const $authGoogleBtn = document.getElementById('auth-google-btn');
       const $authNameWrap = document.getElementById('auth-name-wrap');
       const $authNameIn = document.getElementById('auth-name-input');
       const $authEmailIn = document.getElementById('auth-email-input');
@@ -1005,6 +1065,23 @@
         }
       }
 
+      // Google OAuth button
+      if ($authGoogleBtn) {
+        $authGoogleBtn.addEventListener('click', async () => {
+          if (!window.ShowFlowCloud || typeof window.ShowFlowCloud.signInWithGoogle !== 'function') {
+            setAuthMsg('Serviço de autenticação indisponível.', 'err');
+            return;
+          }
+          $authGoogleBtn.disabled = true;
+          setAuthMsg('');
+          const res = await window.ShowFlowCloud.signInWithGoogle();
+          if (!res || !res.ok) {
+            $authGoogleBtn.disabled = false;
+            setAuthMsg((res && res.error) || 'Erro ao iniciar sessão com Google.', 'err');
+          }
+        });
+      }
+
       // Auth form submit
       if ($authForm) {
         $authForm.addEventListener('submit', async (e) => {
@@ -1223,6 +1300,21 @@
 
       // Boot
       async function boot() {
+        const oauthErr = (window.ShowFlowCloud && typeof window.ShowFlowCloud.consumeOAuthErrorFromUrl === 'function')
+          ? window.ShowFlowCloud.consumeOAuthErrorFromUrl()
+          : '';
+
+        if (window.ShowFlowCloud && typeof window.ShowFlowCloud.onAuthStateChange === 'function') {
+          window.ShowFlowCloud.onAuthStateChange(async (event, session) => {
+            if (event === 'SIGNED_IN' && session && session.user && $viewAuth && $viewAuth.style.display !== 'none') {
+              sessionState = await window.ShowFlowCloud.getSessionState();
+              if (sessionState && sessionState.authenticated) {
+                await enterAuthenticatedApp();
+              }
+            }
+          });
+        }
+
         // If this device is a paired TV and didn't explicitly ask for login, jump straight to its screen
         if (window.ShowFlowCloud && window.ShowFlowCloud.isTvPaired() && !forcedPortal && !paramPair) {
           const chk = await window.ShowFlowCloud.checkTvPairing();
@@ -1243,11 +1335,12 @@
           }
         }
         showView('auth');
+        if (oauthErr) setAuthMsg(oauthErr, 'err');
       }
 
       boot();
     })();
   </script>
-  <script src="js/view-mode.js?v=2.33"></script>
+  <script src="js/view-mode.js?v=2.34"></script>
 </body>
 </html>

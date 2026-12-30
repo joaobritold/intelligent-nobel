@@ -1,5 +1,5 @@
 /**
- * ShowFlow — Access Control & Email Auth Guard (v2.33)
+ * ShowFlow — Access Control & Email Auth Guard (v2.34)
  * - Global Master: joaobrito.ld@gmail.com (sees all events across all organizers)
  * - Organizer: sees and manages everything in their own event(s)
  * - Controller / Operator / DC / Tech: email-authenticated per event
@@ -300,6 +300,44 @@
         color: #f4f4f5;
         border-color: #52525b;
       }
+      .st-auth-google-btn {
+        width: 100%;
+        height: 42px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        border-radius: 4px;
+        border: 1px solid #d4d4d8;
+        background: #ffffff;
+        color: #111114;
+        font-size: 0.9rem;
+        font-weight: 700;
+        cursor: pointer;
+        touch-action: manipulation;
+        margin-bottom: 10px;
+        box-sizing: border-box;
+      }
+      .st-auth-google-btn:hover { background: #f4f4f5; }
+      .st-auth-google-btn:disabled { opacity: 0.6; cursor: wait; }
+      .st-auth-divider {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #a1a1aa;
+        font-size: 0.7rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin: 2px 0 12px;
+      }
+      .st-auth-divider::before,
+      .st-auth-divider::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: #36363e;
+      }
     `;
     document.head.appendChild(style);
   }
@@ -341,7 +379,7 @@
     overlay.id = 'st-auth-overlay';
     overlay.innerHTML = `
       <div class="st-auth-card">
-        <img src="icon.svg?v=2.33" alt="ShowFlow" width="44" height="44" style="border-radius: 8px; border: 1px solid #36363e;">
+        <img src="icon.svg?v=2.34" alt="ShowFlow" width="44" height="44" style="border-radius: 8px; border: 1px solid #36363e;">
         <div class="st-auth-title">${roleTitle}</div>
         <div class="st-auth-sub">${roleSub}</div>
         ${allowRegiePin ? `
@@ -352,6 +390,16 @@
           <div class="st-auth-error" id="st-auth-err"></div>
           <a href="index.html" class="st-auth-btn st-auth-btn-secondary">Entrar com Email</a>
         ` : (!p ? `
+          <button type="button" class="st-auth-google-btn" id="st-google-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.49 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.44c-.28 1.48-1.12 2.74-2.38 3.58v2.98h3.85c2.25-2.07 3.58-5.13 3.58-8.77z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.85-2.98c-1.07.72-2.44 1.14-4.08 1.14-3.14 0-5.8-2.12-6.75-4.97H1.28v3.08C3.25 21.3 7.31 24 12 24z"/>
+              <path fill="#FBBC05" d="M5.25 14.28A7.21 7.21 0 0 1 4.87 12c0-.79.14-1.56.38-2.28V6.64H1.28A11.98 11.98 0 0 0 0 12c0 1.94.46 3.77 1.28 5.36l3.97-3.08z"/>
+              <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.94 1.19 15.23 0 12 0 7.31 0 3.25 2.7 1.28 6.64l3.97 3.08c.95-2.85 3.61-4.97 6.75-4.97z"/>
+            </svg>
+            <span>Continuar com Google</span>
+          </button>
+          <div class="st-auth-divider"><span>ou entrar com email</span></div>
           <div class="st-auth-tabs">
             <button type="button" class="st-auth-tab active" data-mode="pwd">Email + Senha</button>
             <button type="button" class="st-auth-tab" data-mode="otp">Código Email</button>
@@ -374,6 +422,30 @@
     (document.body || document.documentElement).appendChild(overlay);
 
     const errEl = document.getElementById('st-auth-err');
+    const oauthErr = (window.ShowFlowCloud && typeof window.ShowFlowCloud.consumeOAuthErrorFromUrl === 'function')
+      ? window.ShowFlowCloud.consumeOAuthErrorFromUrl()
+      : '';
+    if (oauthErr && errEl) {
+      errEl.textContent = oauthErr;
+    }
+
+    const googleBtn = document.getElementById('st-google-btn');
+    if (googleBtn) {
+      googleBtn.addEventListener('click', async () => {
+        if (!window.ShowFlowCloud || typeof window.ShowFlowCloud.signInWithGoogle !== 'function') {
+          if (errEl) errEl.textContent = 'Serviço de autenticação indisponível.';
+          return;
+        }
+        googleBtn.disabled = true;
+        if (errEl) errEl.textContent = '';
+        const res = await window.ShowFlowCloud.signInWithGoogle();
+        if (!res || !res.ok) {
+          googleBtn.disabled = false;
+          if (errEl) errEl.textContent = (res && res.error) || 'Erro ao iniciar sessão com Google.';
+        }
+      });
+    }
+
     const pinForm = document.getElementById('st-regie-pin-form');
     if (pinForm) {
       const pinInput = document.getElementById('st-regie-pin-input');

@@ -1,5 +1,5 @@
 /**
- * ShowFlow — Supabase Cloud Client (v2.33)
+ * ShowFlow — Supabase Cloud Client (v2.34)
  * - Dedicated Supabase project: ShowFlow (isolated from all other projects)
  * - Email-based Auth (Password + Email OTP 6-digit code)
  * - Single global Master: joaobrito.ld@gmail.com
@@ -220,12 +220,130 @@
     return {
       id: user.id,
       email: normalizeEmail(user.email),
-      full_name: (user.user_metadata && user.user_metadata.full_name) || '',
+      full_name: (user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name)) || '',
       is_master: isMasterEmail(user.email)
     };
   }
 
   // ─── Auth API ────────────────────────────────────────────────────────
+
+  function cleanOAuthParamsFromUrl({ clearError = false } = {}) {
+    if (typeof window === 'undefined' || !window.location || !window.history || typeof window.history.replaceState !== 'function') {
+      return;
+    }
+    try {
+      const url = new URL(window.location.href);
+      let changed = false;
+      const keys = clearError
+        ? ['code', 'state', 'error', 'error_code', 'error_description']
+        : ['code', 'state'];
+      keys.forEach((k) => {
+        if (url.searchParams.has(k)) {
+          url.searchParams.delete(k);
+          changed = true;
+        }
+      });
+      const hash = url.hash || '';
+      if (
+        hash.includes('access_token=') ||
+        hash.includes('refresh_token=') ||
+        (clearError && (hash.includes('error=') || hash.includes('error_description=')))
+      ) {
+        url.hash = '';
+        changed = true;
+      }
+      if (changed) {
+        const cleanUrl = url.pathname + (url.searchParams.toString() ? `?${url.searchParams.toString()}` : '') + url.hash;
+        window.history.replaceState({}, document.title, cleanUrl);
+      }
+    } catch (_) {}
+  }
+
+  function consumeOAuthErrorFromUrl() {
+    if (typeof window === 'undefined' || !window.location) return '';
+    try {
+      const searchParams = new URLSearchParams(window.location.search || '');
+      const hashRaw = (window.location.hash || '').replace(/^#/, '');
+      const hashParams = new URLSearchParams(hashRaw);
+
+      const errDesc = searchParams.get('error_description') || hashParams.get('error_description') || '';
+      const errCode = searchParams.get('error') || hashParams.get('error') || '';
+      if (!errDesc && !errCode) return '';
+
+      cleanOAuthParamsFromUrl({ clearError: true });
+      const combined = decodeURIComponent(String(errDesc || errCode).replace(/\+/g, ' '));
+      if (/provider is not enabled|unsupported provider/i.test(combined)) {
+        return 'O login com Google ainda não está ativado no Supabase (Authentication → Providers → Google).';
+      }
+      return `Erro no login com Google: ${combined}`;
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function getCleanRedirectUrl(redirectTo = null) {
+    try {
+      const url = new URL(redirectTo || window.location.href, window.location.href);
+      ['code', 'error', 'error_code', 'error_description', 'state'].forEach((k) => url.searchParams.delete(k));
+      url.hash = '';
+      return url.toString();
+    } catch (_) {
+      return window.location.origin + window.location.pathname;
+    }
+  }
+
+  async function signInWithGoogle(redirectTo = null) {
+    const sb = getClient();
+    if (!sb) {
+      return { ok: false, error: 'Serviço de autenticação indisponível. Verifique a ligação à internet.' };
+    }
+    try {
+      const target = getCleanRedirectUrl(redirectTo);
+      const { error } = await sb.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: target,
+          queryParams: {
+            prompt: 'select_account'
+          }
+        }
+      });
+      if (error) {
+        const msg = error.message || '';
+        if (/provider is not enabled|unsupported provider/i.test(msg)) {
+          return {
+            ok: false,
+            error: 'O login com Google ainda não está ativado no Supabase (Authentication → Providers → Google).'
+          };
+        }
+        return { ok: false, error: msg || 'Não foi possível iniciar sessão com Google.' };
+      }
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, error: (err && err.message) || 'Erro ao iniciar sessão com Google.' };
+    }
+  }
+
+  function onAuthStateChange(callback) {
+    const sb = getClient();
+    if (!sb || !sb.auth || typeof sb.auth.onAuthStateChange !== 'function' || typeof callback !== 'function') {
+      return { unsubscribe: () => {} };
+    }
+    const { data } = sb.auth.onAuthStateChange((event, session) => {
+      try {
+        callback(event, session);
+      } catch (_) {}
+    });
+    return {
+      unsubscribe: () => {
+        try {
+          if (data && data.subscription && typeof data.subscription.unsubscribe === 'function') {
+            data.subscription.unsubscribe();
+          }
+        } catch (_) {}
+      }
+    };
+  }
 
   async function getSessionState() {
     const sb = getClient();
@@ -259,6 +377,7 @@
       }
 
       const user = sessData.session.user;
+      cleanOAuthParamsFromUrl({ clearError: false });
       const profile = await ensureProfile(user);
       const isMaster = Boolean(profile && (profile.is_master || isMasterEmail(profile.email)));
       syncLegacyAuthFlags(profile);
@@ -996,6 +1115,9 @@
     getRolesForRoom,
     // Auth
     getSessionState,
+    signInWithGoogle,
+    consumeOAuthErrorFromUrl,
+    onAuthStateChange,
     signInWithPassword,
     signUp,
     sendEmailOtp,
